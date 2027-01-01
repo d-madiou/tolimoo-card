@@ -22,13 +22,13 @@ export function today() {
     .toISOString()
     .slice(0, 10);
 }
-export function validate(field: Field, value: string) {
+export function validate(field: Field, value: string, allowPast = false) {
   if (!field.optional && !value.trim()) return "Ce champ est obligatoire.";
   if (field.limit && value.length > field.limit)
     return `Maximum ${field.limit} caractères.`;
   if (field.key === "date" && !/^\d{4}-\d{2}-\d{2}$/.test(value))
     return "Indiquez une date avec une année à quatre chiffres.";
-  if (field.key === "date" && value < today())
+  if (field.key === "date" && !allowPast && value < today())
     return "Choisissez aujourd’hui ou une date à venir.";
   return "";
 }

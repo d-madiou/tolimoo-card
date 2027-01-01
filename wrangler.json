@@ -6,6 +6,24 @@
   "assets": {
     "directory": ".cloudflare/output/v1/workers/default/assets",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": [
+      "/api/*"
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "tolimoocard-orders",
+      "database_id": "57b71f3c-92fe-45b9-bc93-14acd409219a"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "HD",
+      "id": "5255f785caeb4814b58a414f04f82a59"
+    }
+  ],
+  "observability": {
+    "enabled": false
   }
 }

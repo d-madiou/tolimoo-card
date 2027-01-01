@@ -5,7 +5,7 @@ import hooks from "eslint-plugin-react-hooks";
 import refresh from "eslint-plugin-react-refresh";
 
 export default defineConfig(
-  globalIgnores([".cloudflare/**", "dist/**", ".wrangler/**"]),
+  globalIgnores(["private/**", ".cloudflare/**", "dist/**", ".wrangler/**"]),
   js.configs.recommended,
   tseslint.configs.recommended,
   {

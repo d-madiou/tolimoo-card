@@ -8,7 +8,9 @@ import "@fontsource/montserrat/latin-600.css";
 import { CardSkeleton } from "../components/Skeletons";
 import { PhotoEditor } from "../components/PhotoEditor";
 import { DetailsForm } from "../components/DetailsForm";
-import { initialPosition, type Position } from "../lib/photo";
+import { Checkout } from "../components/Checkout";
+import { useDraft } from "../lib/drafts";
+import { type Position } from "../lib/photo";
 import { prepareTemplate, renderCard } from "../lib/renderCard";
 import { card, type Details, type Template } from "../templates/card";
 import { weddings } from "../templates/weddings";
@@ -80,7 +82,7 @@ function Preview({
         ref={target}
         width={card.width / 2}
         height={card.height / 2}
-        className="w-full shadow-card"
+        className="aspect-9/16 w-full shadow-card"
         role="img"
         aria-label={`Aperçu du modèle ${design.name} pour ${data.bride} et ${data.groom}`}
       />
@@ -89,14 +91,23 @@ function Preview({
 }
 
 export default function Create() {
-  const [data, setData] = useState(empty);
-  const [photo, setPhoto] = useState<HTMLCanvasElement | null>(null);
-  const [position, setPosition] = useState(initialPosition);
-  const heading = useRef<HTMLHeadingElement>(null);
-  const navigate = useNavigate();
   const location = useLocation();
   const id = new URLSearchParams(location.search).get("modele");
   const design = weddings.find((item) => item.id === id) ?? weddings[0];
+  return <Editor key={design.id} design={design} />;
+}
+function Editor({ design }: { design: Template }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const {
+    data = empty,
+    photo,
+    position,
+    update,
+    ready,
+    warningText,
+  } = useDraft("draft:" + design.id, empty);
   const requested = location.state?.step;
   const step = !photo
     ? 0
@@ -147,19 +158,25 @@ export default function Create() {
       >
         {titles[step]}
       </h1>
-      {step === 0 && (
+      {warningText && <p role="alert">{warningText}</p>}
+      {ready && step === 0 && (
         <PhotoEditor
           photo={photo}
           area={design.photo}
           position={position}
           onChange={(image, pos) => {
-            setPhoto(image);
-            setPosition(pos);
+            update(image, pos);
           }}
           onNext={next}
         />
       )}
-      {step === 1 && <DetailsForm data={data} update={setData} next={next} />}
+      {step === 1 && (
+        <DetailsForm
+          data={data}
+          update={(d) => update(photo, position, d)}
+          next={next}
+        />
+      )}
       {step === 2 && photo && (
         <>
           <div className="mx-auto mt-4 w-full max-w-sm">
@@ -173,9 +190,12 @@ export default function Create() {
           <button onClick={back} className="action neutral-action mt-6 w-full">
             Modifier
           </button>
-          <p className="py-4 text-center text-small">
-            Le téléchargement en HD arrive bientôt.
-          </p>
+          <Checkout
+            details={data}
+            photo={photo}
+            position={position}
+            template={design.id}
+          />
         </>
       )}
     </main>

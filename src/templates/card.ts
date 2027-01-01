@@ -31,8 +31,8 @@ export type Slot = {
   color: string;
   lineHeight: number;
 };
-/** Template units. Every card is 3:4, which social networks show uncropped. */
-export const card = { width: 1080, height: 1440 };
+/** Template units. Preview and download use 9:16. */
+export const card = { width: 1080, height: 1920 };
 export type Template = {
   id: string;
   name: string;
