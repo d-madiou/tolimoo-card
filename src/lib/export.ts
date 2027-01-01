@@ -75,7 +75,9 @@ export async function files(
         if (
           !image?.size ||
           image.type !== "image/jpeg" ||
-          canvas.getContext("2d")?.isContextLost()
+          // The card is opaque, so a clear pixel means the canvas was lost.
+          // Safari has no isContextLost().
+          !canvas.getContext("2d")?.getImageData(0, 0, 1, 1).data[3]
         )
           continue;
         const name = "TolimooCard-" + order.code;
