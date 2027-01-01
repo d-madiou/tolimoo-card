@@ -175,7 +175,7 @@
 
   /* A real card keeps its square corners. Its skeleton has the same outline. */
   .card-image {
-    @apply relative block aspect-3/4 w-full bg-neutral shadow-card;
+    @apply relative block aspect-4/5 w-full bg-neutral shadow-card;
   }
   .card-image img {
     @apply absolute inset-0 size-full object-cover;

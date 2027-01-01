@@ -33,7 +33,7 @@ export type Slot = (
   lineHeight: number;
 };
 /** Template units. Preview and download use 9:16. */
-export const card = { width: 1080, height: 1920 };
+export const card = { width: 1080, height: 1350 };
 export type Template = {
   id: string;
   name: string;

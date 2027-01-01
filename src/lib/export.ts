@@ -4,7 +4,7 @@ import "@fontsource/montserrat/latin-600.css";
 import { prepareTemplate, renderCard } from "./renderCard";
 import { request } from "./api";
 import type { Position } from "./photo";
-import type { Template } from "../templates/card";
+import { card, type Template } from "../templates/card";
 import type { Order } from "./orders";
 
 // One portrait page with a single, unmodified JPEG stream. Offsets count bytes.
@@ -25,9 +25,9 @@ function pdf(image: Blob, width: number, height: number) {
   object("<< /Type /Catalog /Pages 2 0 R >>");
   object("<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
   object(
-    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 405 720] /Resources << /XObject << /Card 5 0 R >> >> /Contents 4 0 R >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 405 506.25] /Resources << /XObject << /Card 5 0 R >> >> /Contents 4 0 R >>",
   );
-  const commands = "q 405 0 0 720 0 0 cm /Card Do Q\n";
+  const commands = "q 405 0 0 506.25 0 0 cm /Card Do Q\n";
   object(
     "<< /Length " + commands.length + " >>\nstream\n" + commands + "endstream",
   );
@@ -57,8 +57,8 @@ export async function files(
   try {
     const loaded = await prepareTemplate({ ...template, frame });
     for (const scale of [2, 1]) {
-      const width = 1080 * scale,
-        height = 1920 * scale;
+      const width = card.width * scale,
+        height = card.height * scale;
       let canvas: HTMLCanvasElement | undefined;
       try {
         canvas = renderCard(

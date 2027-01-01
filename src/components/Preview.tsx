@@ -58,7 +58,7 @@ export function Preview({
         ref={target}
         width={card.width / 2}
         height={card.height / 2}
-        className="aspect-9/16 w-full shadow-card"
+        className="aspect-4/5 w-full shadow-card"
         role="img"
         aria-label={`Aperçu du modèle ${design.name} pour ${data.bride} et ${data.groom}`}
       />

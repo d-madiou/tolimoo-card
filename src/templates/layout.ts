@@ -15,64 +15,92 @@ const script = {
   ...text,
   font: "Great Vibes",
   maxSize: 84,
-  minSize: 44,
+  minSize: 30,
   lineHeight: 1.4,
 };
-const modern = { ...text, weight: 600, maxSize: 62, minSize: 34 };
+const modern = { ...text, weight: 600, maxSize: 62, minSize: 30 };
 
-/** Names and details as two blocks, positioned by their first line. */
-export function textSlots({
-  names,
-  details,
+/** Title, names and details shared by every card. `top` moves the text below the photo. */
+export function invitation({
   color,
   accent,
   strong = color,
+  title = strong,
   style = "script",
+  x = 540,
+  titleY = 92,
+  top = 748,
 }: {
-  names: number;
-  details: number;
   color: string;
   accent: string;
   strong?: string;
+  title?: string;
   style?: "script" | "modern";
+  x?: number;
+  titleY?: number;
+  top?: number;
 }): Slot[] {
-  const name = { ...(style === "script" ? script : modern), color: strong };
-  const detail = { ...text, color };
+  const name = {
+    ...(style === "script" ? script : modern),
+    x,
+    color: strong,
+    maxWidth: 560,
+    maxLines: 1,
+  };
+  const detail = { ...text, x, color, maxWidth: 780 };
   return [
-    { ...name, field: "bride", y: names },
+    {
+      ...script,
+      literal: "Vous êtes invités",
+      x,
+      y: titleY,
+      color: title,
+      maxWidth: 730,
+      maxSize: 74,
+      maxLines: 1,
+    },
+    {
+      ...text,
+      literal: "à notre mariage",
+      x,
+      y: titleY + 58,
+      color: title,
+      maxLines: 1,
+    },
+    { ...name, field: "bride", y: top },
     {
       ...name,
       field: "separator",
-      y: names + 56,
+      y: top + 52,
       maxSize: 46,
       minSize: 40,
       color: accent,
     },
-    { ...name, field: "groom", y: names + 114 },
+    { ...name, field: "groom", y: top + 106 },
     {
       ...detail,
       field: "date",
-      y: details,
+      y: top + 182,
       maxSize: 34,
       weight: 600,
       color: strong,
     },
-    { ...detail, field: "time", y: details + 40 },
-    { ...detail, field: "venue", y: details + 84, weight: 600 },
-    { ...detail, field: "city", y: details + 124, maxSize: 28 },
+    { ...detail, field: "time", y: top + 220 },
+    { ...detail, field: "venue", y: top + 262, weight: 600 },
+    { ...detail, field: "city", y: top + 300, maxSize: 28 },
     {
       ...detail,
       field: "families",
-      y: details + 174,
+      y: top + 346,
       maxSize: 26,
-      maxWidth: 600,
+      maxWidth: 560,
     },
     {
       ...detail,
       field: "message",
-      y: details + 242,
+      y: top + 426,
       maxSize: 26,
-      maxWidth: 450,
+      maxWidth: 440,
       maxLines: 3,
     },
   ];
@@ -94,28 +122,4 @@ export function spread(slots: Slot[], data: Details): Slot[] {
           y: start + (slot.y - start) * (1 + empty * 0.1) + empty * 10,
         },
   );
-}
-
-export function invitation(color: string, x = 540, y = 100): Slot[] {
-  return [
-    {
-      ...script,
-      literal: "Vous êtes invités",
-      color,
-      x,
-      y,
-      maxWidth: 730,
-      maxSize: 82,
-      maxLines: 1,
-    },
-    {
-      ...text,
-      literal: "à notre mariage",
-      color,
-      x,
-      y: y + 74,
-      maxSize: 34,
-      maxLines: 1,
-    },
-  ];
 }

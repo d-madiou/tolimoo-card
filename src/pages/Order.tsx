@@ -173,11 +173,11 @@ function Downloads({ order, token }: { order: Order; token: string }) {
             src={output.src}
             alt="Votre carte"
             width={540}
-            height={960}
+            height={675}
             className="w-full"
           />
           {output.width === 1080 && (
-            <p>Format adapté à votre téléphone (1 080 × 1 920).</p>
+            <p>Format adapté à votre téléphone (1 080 × 1 350).</p>
           )}
           <a
             className="action primary-action"

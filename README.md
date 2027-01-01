@@ -15,7 +15,7 @@ npm run dev
 
 Open the local URL printed by Vite. No Cloudflare login or secrets are needed.
 Follow **Créer ma carte**, select a JPEG, PNG or WebP image, adjust the
-crop and enter the wedding details. The watermarked preview is 540 × 960. Draft text and crop
+crop and enter the wedding details. The watermarked preview is 540 × 675. Draft text and crop
 settings live in local storage and photo blobs in IndexedDB. Clearing site data
 removes them. Use Aide to recover an order with the code and WhatsApp number,
 then choose a photo again if needed. The health check is `GET /api/health`.
@@ -64,8 +64,8 @@ couple photo at `public/welcome.webp` and restart Vite or rebuild to use it.
 
 Register supported designs in `src/templates/weddings.ts`. Each entry uses
 a watermarked WebP preview at `public/<id>.webp`. Each public frame in
-`public/frames/` is a flattened 540 × 960 WebP with a photo opening. Its private
-2160 × 3840 counterpart goes in `private/hd/<id>.webp` and KV under `<id>.webp`.
+`public/frames/` is a flattened 540 × 675 WebP with a photo opening. Its private
+2160 × 2700 counterpart goes in `private/hd/<id>.webp` and KV under `<id>.webp`.
 Back up the ignored originals separately. Keep IDs stable for purchased cards.
 Rendering happens in the browser. Approval grants the customer access to the
 ordered frame. Once delivered, a customer can retain or reuse it.
