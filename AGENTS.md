@@ -22,7 +22,9 @@ Keep the project at the Git root.
 - `src/lib/` holds browser utilities.
 - `src/templates/` is for typed template definitions.
 - `worker/` contains the Hono API.
-- `public/` contains public assets only.
+- `public/` contains public assets only. Everything in it is published.
+- `brand/` holds the brand masters, which are not published.
+- `wrangler.json` is the deployed Worker config. `cloudflare.config.ts` reads it for dev and build.
 
 ## Rules
 
@@ -87,6 +89,7 @@ It must look like a shipped app from a senior mobile team. These rules replace o
 ## Screens and navigation
 
 - The current review covers Welcome and Accueil only. Wait for approval before building additional tabs. During review, shortcuts may show relevant Accueil content in place. Keep the existing creation flow usable.
+- Show an install banner above the tabs on Accueil when the browser allows installation, with written steps on iPhone. Once closed, it stays away for a week.
 - Show a deep blue splash with the animated logo on every page load, for about two seconds. It is inline in `index.html`.
 - Show Welcome on the first visit to the root only. Skip deep links. Use `public/welcome.webp` fading to deep blue, with three upright card renders as fallback. Use “Votre carte de mariage, prête en 2 minutes.”, one supporting line and “Commencer”.
 - Accueil includes a header with logo, greeting, share, Mes cartes and help buttons, a title, the price line and search, then swipeable event chips, then an auto-scrolling carousel of three short banners with position dots (featured design with price, free preview, steps). Auto-scroll stops once the user interacts and respects reduced motion. Only Mariage is available. Mark Baptême, Anniversaire and Fiançailles “Bientôt”. Show four shortcuts per row, and “Nouveaux modèles” with “Voir tout”. On-device photos are explained in Aide. Show “Reprendre ma carte” only with a saved draft.

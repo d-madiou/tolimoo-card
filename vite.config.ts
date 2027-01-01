@@ -3,6 +3,7 @@ import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { cloudflare } from "@cloudflare/vite-plugin";
+import { config } from "./src/config.ts";
 
 export default defineConfig(({ mode }) => {
   const url = loadEnv(mode, ".", "VITE_").VITE_SITE_URL;
@@ -19,9 +20,20 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
       cloudflare(),
       {
-        name: "social-preview-origin",
+        name: "page-metadata",
         transformIndexHtml(html) {
-          return html.replaceAll("__PUBLIC_ORIGIN__", origin);
+          return {
+            html: html.replaceAll("__PUBLIC_ORIGIN__", origin),
+            tags: config.noindex
+              ? [
+                  {
+                    tag: "meta",
+                    attrs: { name: "robots", content: "noindex" },
+                    injectTo: "head",
+                  },
+                ]
+              : [],
+          };
         },
       },
     ],

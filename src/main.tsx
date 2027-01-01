@@ -1,6 +1,6 @@
 import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter, Routes, Route } from "react-router";
+import { BrowserRouter, Navigate, Routes, Route } from "react-router";
 import { Home } from "./pages/Home";
 
 import { CreateSkeleton } from "./components/Skeletons";
@@ -21,6 +21,7 @@ createRoot(document.getElementById("root")!).render(
               </Suspense>
             }
           />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>
     </BrowserRouter>

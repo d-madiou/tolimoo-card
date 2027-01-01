@@ -2,6 +2,8 @@ export const config = {
   // International digits only, including country code. Leave empty to hide WhatsApp.
   whatsapp: "",
   priceGNF: 5000,
+  // Asks search engines to stay away. Set to false for the public launch.
+  noindex: true,
 };
 
 export const price =

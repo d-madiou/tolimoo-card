@@ -16,6 +16,7 @@ import {
 import { BottomSheet } from "../components/BottomSheet";
 import { Carousel } from "../components/Carousel";
 import { CardImage } from "../components/CardImage";
+import { InstallBanner } from "../components/InstallBanner";
 import { ShareButton } from "../components/ShareButton";
 import { contact, price } from "../config";
 import { weddings } from "../templates/weddings";
@@ -379,6 +380,7 @@ function Dashboard() {
           </button>
         </div>
       </nav>
+      <InstallBanner />
       <BottomSheet
         title={panels[panel]}
         open={sheetOpen}

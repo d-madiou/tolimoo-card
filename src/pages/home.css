@@ -441,6 +441,55 @@ html:has(.dashboard) {
   background: var(--color-deep);
 }
 
+/* Install banner */
+.install-banner {
+  position: fixed;
+  /* Clears the raised center tab. */
+  bottom: calc(84px + env(safe-area-inset-bottom));
+  inset-inline: 16px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 440px;
+  margin-inline: auto;
+  padding: 12px 4px 12px 12px;
+  color: var(--color-surface);
+  background: var(--color-ink);
+  border-radius: var(--radius-control);
+  animation: banner-in 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.install-banner img {
+  border-radius: var(--radius-small);
+}
+.install-banner div {
+  flex: 1;
+  min-width: 0;
+}
+.install-banner h2 {
+  font-weight: 700;
+}
+.install-action {
+  @apply press;
+  min-height: 44px;
+  padding-inline: 12px;
+  font-weight: 700;
+  background: var(--color-accent);
+  border-radius: var(--radius-control);
+}
+.install-banner .icon-button {
+  margin-left: -12px;
+}
+.install-banner .icon-button:active {
+  background: var(--color-deep);
+}
+@keyframes banner-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
 /* Bottom sheet */
 .bottom-sheet {
   margin: auto auto 0;
@@ -608,6 +657,9 @@ details p {
   }
   .dots {
     display: none;
+  }
+  .install-banner {
+    bottom: 24px;
   }
   .designs a {
     width: 200px;
