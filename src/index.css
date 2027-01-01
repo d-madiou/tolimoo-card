@@ -12,23 +12,21 @@
 @theme static {
   --color-primary: #1f06ac;
   --color-deep: #12036b;
-  --color-peach: #fff0e4;
-  --color-mint: #ddf7ef;
-  --color-pink: #ffe6ef;
-  --color-berry: #a51c57;
-  --color-rust: #a33700;
-  --color-paper: #fff3de;
-  --color-foil: #d5ac6e;
-  --color-line: #e7e6ef;
-  --color-primary-dark: #170480;
   --color-accent: #ff6800;
   --color-ink: #14102b;
-  --color-muted: #6b6780;
-  --color-background: #ffffff;
   --color-surface: #ffffff;
-  --color-primary-soft: #efedfb;
-  --color-success: #15803d;
+  --color-neutral: #ededf0;
+  /* Dividers, skeleton shapes and pressed neutral surfaces. Never behind text at rest. */
+  --color-line: #dcdce1;
   --color-error: #c81e1e;
+
+  --radius-small: 8px;
+  --radius-control: 14px;
+  --radius-sheet: 20px;
+
+  --shadow-card: 0 6px 18px rgb(20 16 43 / 0.2);
+  --shadow-sheet: 0 -8px 32px rgb(20 16 43 / 0.24);
+  --shadow-tab: 0 4px 12px rgb(20 16 43 / 0.28);
 
   --font-sans: "Geist Variable", Inter, system-ui, sans-serif;
 
@@ -70,7 +68,8 @@
   }
 
   body {
-    @apply bg-background font-sans text-body text-ink;
+    @apply bg-surface font-sans text-body text-ink;
+    -webkit-tap-highlight-color: transparent;
   }
 
   input,
@@ -88,14 +87,89 @@
   @apply tabular-nums whitespace-nowrap;
 }
 
+/* Every touchable element answers on press, without waiting for hover. */
+@utility press {
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    scale 120ms ease-out,
+    background-color 120ms ease-out;
+  &:active:not(:disabled) {
+    scale: 0.97;
+  }
+}
+
 @layer components {
   .action {
-    @apply inline-flex min-h-12 items-center justify-center rounded-full px-5 py-3 text-button cursor-pointer disabled:cursor-not-allowed;
+    @apply press inline-flex min-h-12 items-center justify-center rounded-control px-5 py-3 text-button disabled:cursor-not-allowed;
   }
   .primary-action {
-    @apply bg-primary text-surface enabled:hover:bg-primary-dark enabled:active:bg-primary-dark disabled:bg-primary-soft disabled:text-muted;
+    @apply bg-primary text-surface enabled:active:bg-deep disabled:bg-neutral disabled:text-ink;
+  }
+  a.primary-action:active {
+    @apply bg-deep;
+  }
+  .neutral-action {
+    @apply bg-neutral text-ink active:bg-line;
+  }
+  .icon-button {
+    @apply press grid size-11 flex-none place-items-center rounded-control;
+  }
+  .icon-button:active {
+    @apply bg-neutral;
   }
   .field {
-    @apply block w-full min-w-0 min-h-12 rounded-xl border border-muted/50 bg-surface px-3 py-2.5 text-body text-ink aria-invalid:border-error;
+    @apply block w-full min-w-0 min-h-12 rounded-control border border-ink/50 bg-surface px-3 py-2.5 text-body text-ink aria-invalid:border-2 aria-invalid:border-error;
+  }
+
+  /* The main action of a creation step stays within thumb reach. */
+  .step-action {
+    @apply sticky bottom-0 mt-auto bg-surface pt-3;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+  }
+
+  html:has(.step-action) {
+    scroll-padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+
+  /* A real card keeps its square corners. Its skeleton has the same outline. */
+  .card-image {
+    @apply relative block aspect-9/16 w-full bg-neutral shadow-card;
+  }
+  .card-image img {
+    @apply absolute inset-0 size-full;
+  }
+  .card-image[data-loading]::before,
+  .card-image[data-loading]::after {
+    content: "";
+    position: absolute;
+    inset: 8% 16% 52%;
+    background: var(--color-line);
+    animation: pulse 1.2s ease-in-out infinite alternate;
+  }
+  .card-image[data-loading]::after {
+    inset: 58% 28% 36%;
+    box-shadow:
+      0 32px var(--color-line),
+      0 64px var(--color-line);
+  }
+  .card-image[data-loading] img {
+    opacity: 0;
+  }
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    animation: none !important;
+    transition: none !important;
   }
 }

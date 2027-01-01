@@ -6,8 +6,10 @@ import {
   readPhoto,
   type Position,
 } from "../lib/photo";
+import { ImageIcon } from "@phosphor-icons/react";
 import type { PhotoArea } from "../templates/card";
 
+const shapes = { arch: "rounded-t-full", oval: "rounded-[50%]", rect: "" };
 type Point = { x: number; y: number };
 function gesture(points: Map<number, Point>) {
   const [a, b = a] = points.values();
@@ -88,11 +90,11 @@ export function PhotoEditor({
   }
   return (
     <>
-      <p className="mt-2 text-muted" id="instructions">
-        {photo
-          ? "Déplacez la photo et ajustez le zoom."
-          : "Choisissez une photo de vous deux."}
-      </p>
+      {photo && (
+        <p className="mt-1" id="instructions">
+          Déplacez la photo et ajustez le zoom.
+        </p>
+      )}
       <input
         ref={input}
         hidden
@@ -105,13 +107,13 @@ export function PhotoEditor({
           if (file) void choose(file);
         }}
       />
-      <div className="mt-5 rounded-3xl bg-surface p-4 text-center shadow-sm">
+      <div className="mt-6 text-center">
         {photo ? (
           <canvas
             ref={canvas}
             width={area.width}
             height={area.height}
-            className="mx-auto w-full max-w-64 cursor-grab touch-none rounded-md active:cursor-grabbing"
+            className="mx-auto w-full max-w-72 cursor-grab touch-none active:cursor-grabbing"
             tabIndex={0}
             role="group"
             aria-label="Cadrage de la photo. Utilisez les flèches pour la déplacer."
@@ -137,27 +139,21 @@ export function PhotoEditor({
             }}
           />
         ) : (
-          <div
-            className="mx-auto flex aspect-square max-w-60 flex-col items-center justify-center gap-3 rounded-t-full border-2 border-dashed border-primary/30 bg-primary-soft text-primary"
+          <button
+            type="button"
+            tabIndex={-1}
             aria-hidden="true"
+            disabled={busy}
+            onClick={() => input.current?.click()}
+            className={`press mx-auto flex w-full max-w-72 flex-col items-center justify-center gap-2 bg-neutral text-small active:bg-line ${shapes[area.shape]}`}
+            style={{ aspectRatio: area.width / area.height }}
           >
-            <svg
-              width="48"
-              height="48"
-              viewBox="0 0 48 48"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-            >
-              <rect x="5" y="7" width="38" height="34" rx="6" />
-              <circle cx="17" cy="18" r="4" />
-              <path d="M6 35l10-9 6 5 10-11 11 12" />
-            </svg>
-            <span className="text-small">JPEG, PNG ou WebP</span>
-          </div>
+            <ImageIcon size={32} weight="fill" />
+            JPEG, PNG ou WebP
+          </button>
         )}
         {photo && (
-          <label className="mt-3 flex items-center gap-3">
+          <label className="mt-4 flex items-center gap-4">
             Zoom
             <input
               type="range"
@@ -171,38 +167,35 @@ export function PhotoEditor({
             />
           </label>
         )}
-        <button
-          type="button"
-          disabled={busy}
-          className={
-            photo ? "action text-primary" : "action primary-action mt-5 w-full"
-          }
-          onClick={() => input.current?.click()}
-        >
-          {busy
-            ? "Ouverture…"
-            : photo
-              ? "Changer de photo"
-              : "Choisir une photo"}
-        </button>
+        {photo && (
+          <button
+            type="button"
+            disabled={busy}
+            className="action neutral-action mt-2 w-full"
+            onClick={() => input.current?.click()}
+          >
+            {busy ? "Ouverture…" : "Changer de photo"}
+          </button>
+        )}
         {error && (
-          <p role="alert" className="mt-2 text-small text-error">
+          <p role="alert" className="mt-3 text-small">
             {error}
           </p>
         )}
       </div>
-      <p className="my-5 text-center text-small text-muted">
+      <p className="my-4 text-center text-small">
         Votre photo reste sur votre téléphone.
       </p>
-      {photo && (
+      <div className="step-action">
         <button
+          type="button"
           className="action primary-action w-full"
           disabled={busy}
-          onClick={onNext}
+          onClick={photo ? onNext : () => input.current?.click()}
         >
-          Continuer
+          {photo ? "Continuer" : busy ? "Ouverture…" : "Choisir une photo"}
         </button>
-      )}
+      </div>
     </>
   );
 }

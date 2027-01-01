@@ -13,7 +13,7 @@ export default defineConfig(({ mode }) => {
         existsSync("public/welcome.webp"),
       ),
     },
-    optimizeDeps: { include: ["lucide-react"] },
+    optimizeDeps: { include: ["@phosphor-icons/react"] },
     plugins: [
       react(),
       tailwindcss(),

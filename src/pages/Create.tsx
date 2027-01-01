@@ -1,9 +1,11 @@
 import { valid } from "../lib/details";
 import { useEffect, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
+import { ArrowLeftIcon } from "@phosphor-icons/react";
 import "@fontsource/great-vibes/latin-400.css";
 import "@fontsource/montserrat/latin-400.css";
 import "@fontsource/montserrat/latin-600.css";
+import { CardSkeleton } from "../components/Skeletons";
 import { PhotoEditor } from "../components/PhotoEditor";
 import { DetailsForm } from "../components/DetailsForm";
 import { initialPosition, type Position } from "../lib/photo";
@@ -35,7 +37,9 @@ function Preview({
   position: Position;
 }) {
   const target = useRef<HTMLCanvasElement>(null);
-  const [status, setStatus] = useState("Préparation de votre aperçu…");
+  const [status, setStatus] = useState<"loading" | "ready" | "error">(
+    "loading",
+  );
   useEffect(() => {
     let active = true;
     prepareTemplate(design)
@@ -50,13 +54,10 @@ function Preview({
           true,
         );
         target.current.getContext("2d")!.drawImage(canvas, 0, 0);
-        setStatus("");
+        setStatus("ready");
       })
       .catch(() => {
-        if (active)
-          setStatus(
-            "Impossible de créer l’aperçu. Revenez à vos informations et réessayez.",
-          );
+        if (active) setStatus("error");
       });
     return () => {
       active = false;
@@ -64,17 +65,22 @@ function Preview({
   }, [design, data, photo, position]);
   return (
     <>
-      {status && (
-        <p role="status" className="py-6">
-          {status}
+      {status === "loading" && (
+        <div role="status" aria-label="Préparation de l’aperçu">
+          <CardSkeleton />
+        </div>
+      )}
+      {status === "error" && (
+        <p role="alert" className="py-6">
+          Impossible de créer l’aperçu. Revenez à vos informations et réessayez.
         </p>
       )}
       <canvas
-        hidden={!!status}
+        hidden={status !== "ready"}
         ref={target}
         width="540"
         height="960"
-        className="mx-auto mt-4 w-full max-w-sm shadow-md"
+        className="w-full shadow-card"
         role="img"
         aria-label={`Aperçu du modèle ${design.name} pour ${data.bride} et ${data.groom}`}
       />
@@ -110,36 +116,37 @@ export default function Create() {
     heading.current?.focus({ preventScroll: true });
   }, [step]);
   return (
-    <main className="mx-auto w-full max-w-md pt-5 pb-8 text-left">
-      <div className="flex items-center justify-between">
-        <span className="text-section text-primary">TolimooCard</span>
-        <span className="text-small text-muted">Étape {step + 1} sur 3</span>
-      </div>
-      <div className="mt-3 flex gap-1.5" aria-hidden="true">
-        {titles.map((title, i) => (
-          <span
-            key={title}
-            className={`h-1 flex-1 rounded-full ${i <= step ? "bg-primary" : "bg-primary-soft"}`}
-          />
-        ))}
-      </div>
-      <div className="mt-5 flex items-center justify-between">
-        <h1
-          ref={heading}
-          tabIndex={-1}
-          className="text-page focus:outline-none"
-        >
-          {titles[step]}
-        </h1>
-        {step === 2 && (
-          <button
-            onClick={back}
-            className="min-h-11 px-2 text-button text-primary"
-          >
-            Modifier
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col px-4">
+      <div className="-mx-3 flex items-center gap-2 pt-2">
+        {step === 0 ? (
+          <Link to="/" aria-label="Retour à l’accueil" className="icon-button">
+            <ArrowLeftIcon size={24} />
+          </Link>
+        ) : (
+          <button onClick={back} aria-label="Retour" className="icon-button">
+            <ArrowLeftIcon size={24} />
           </button>
         )}
+        <div className="flex flex-1 gap-1" aria-hidden="true">
+          {titles.map((title, i) => (
+            <span
+              key={title}
+              className={`h-1 flex-1 rounded-small ${i <= step ? "bg-primary" : "bg-line"}`}
+            />
+          ))}
+        </div>
+        <span className="price px-3 text-small">
+          <span className="sr-only">Étape </span>
+          {step + 1} sur 3
+        </span>
       </div>
+      <h1
+        ref={heading}
+        tabIndex={-1}
+        className="mt-3 text-page focus:outline-none"
+      >
+        {titles[step]}
+      </h1>
       {step === 0 && (
         <PhotoEditor
           photo={photo}
@@ -152,23 +159,23 @@ export default function Create() {
           onNext={next}
         />
       )}
-      {step === 1 && (
-        <DetailsForm data={data} update={setData} back={back} next={next} />
-      )}
+      {step === 1 && <DetailsForm data={data} update={setData} next={next} />}
       {step === 2 && photo && (
         <>
-          <Preview
-            design={design}
-            photo={photo}
-            data={data}
-            position={position}
-          />
-          <button
-            disabled
-            className="action primary-action mt-6 w-full text-balance"
-          >
-            Obtenir ma carte HD - Bientôt disponible
+          <div className="mx-auto mt-4 w-full max-w-sm">
+            <Preview
+              design={design}
+              photo={photo}
+              data={data}
+              position={position}
+            />
+          </div>
+          <button onClick={back} className="action neutral-action mt-6 w-full">
+            Modifier
           </button>
+          <p className="py-4 text-center text-small">
+            Le téléchargement en HD arrive bientôt.
+          </p>
         </>
       )}
     </main>

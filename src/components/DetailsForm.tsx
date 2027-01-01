@@ -11,12 +11,10 @@ import {
 export function DetailsForm({
   data,
   update,
-  back,
   next,
 }: {
   data: Details;
   update: (data: Details) => void;
-  back: () => void;
   next: () => void;
 }) {
   const [touched, setTouched] = useState<
@@ -26,7 +24,7 @@ export function DetailsForm({
   return (
     <form
       noValidate
-      className="mt-6 grid grid-cols-2 gap-x-3 gap-y-4"
+      className="mt-4 grid flex-1 grid-cols-2 content-start gap-x-3 gap-y-4"
       onSubmit={(e) => {
         e.preventDefault();
         setSubmitted(true);
@@ -60,9 +58,7 @@ export function DetailsForm({
             <div className={type ? "min-w-0" : "col-span-2"}>
               <label className="mb-2 block text-button" htmlFor={key}>
                 {label}
-                {optional && (
-                  <span className="text-small text-muted"> (facultatif)</span>
-                )}
+                {optional && <span className="text-small"> (facultatif)</span>}
               </label>
               {key === "message" ? (
                 <textarea {...props} rows={3} />
@@ -74,33 +70,24 @@ export function DetailsForm({
                 />
               )}
               {error && (
-                <p
-                  role="alert"
-                  className="mt-1 text-small text-error"
-                  id={key + "-error"}
-                >
+                <p role="alert" className="mt-1 text-small" id={key + "-error"}>
                   {error}
                 </p>
               )}
             </div>
             {key === "time" && data.date.length === 10 && data.time && (
-              <p className="col-span-2 text-small text-muted">
+              <p className="col-span-2 text-small">
                 {formatDate(data.date)} à {formatTime(data.time)}
               </p>
             )}
           </Fragment>
         );
       })}
-      <button type="submit" className="action primary-action col-span-2 mt-2">
-        Voir mon aperçu
-      </button>
-      <button
-        type="button"
-        className="action col-span-2 text-primary"
-        onClick={back}
-      >
-        Retour à la photo
-      </button>
+      <div className="step-action col-span-2">
+        <button type="submit" className="action primary-action w-full">
+          Voir mon aperçu
+        </button>
+      </div>
     </form>
   );
 }

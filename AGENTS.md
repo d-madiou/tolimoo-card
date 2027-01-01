@@ -36,19 +36,60 @@ Keep the project at the Git root.
 
 ## Mobile app design system
 
-- Build a rich, compact mobile app inspired by Grab and Touch ’n Go. Use the supplied two-screen reference for density, visual depth and finish. Use TolimooCard branding and original wedding visuals. These rules supersede previous landing page directions.
-- Use Tailwind tokens from `src/index.css` for UI colors and typography. Keep template palettes and fonts independent. Use Geist Variable from Fontsource, Latin subset with swap, then Inter, system-ui and sans-serif. Use strong titles, short French labels, a 4px spacing scale and legible contrast. Keep text at least 14px, form fields at least 16px and tab labels at least 12px. Keep every touch target at least 44px with visible keyboard focus.
-- Use primary #1F06AC to deep #12036B for headers and Welcome. Subtle gradients are allowed here. White content rises over blue with large rounded top corners. On blue use an accent #FF6800 primary action with ink #14102B text. On white use primary blue with white text. Use only Lucide for UI icons. Soft colored shortcut tiles and filled active tabs are appropriate. Respect reduced motion and device safe areas.
-- Use compact, useful content and natural horizontal swipes without horizontal page overflow. Keep previews small and sharp with WebP and lazy load below the first screen. Optimize for slow connections and low-cost Android phones. Test at 360px first. Give desktop its own comfortable width with tabs at the top.
-- Keep the price and contact in `src/config.ts`. Use tabular numbers with non-breaking spaces as in 5 000 GNF. Only offer WhatsApp contact when a real number is configured. No fabricated users, avatars, popularity, ratings, counts or reviews. No notification or profile controls. Every visible action must work.
+It must look like a shipped app from a senior mobile team. These rules replace older ones that conflict.
+
+### Color
+
+- Use Tailwind tokens from `src/index.css`. Keep template palettes and fonts independent from the UI.
+- Text and icons use these pairs only: white on #1F06AC, #14102B on #FF6800, #14102B on white, #14102B on neutral gray #EDEDF0, white on #14102B. Search placeholders may use #14102B at 70% on white.
+- Never put text or an icon on a pale tint of its own color. There is no primary-soft color.
+- Selected chips are solid blue with white text. Unselected chips are neutral gray with dark text.
+- Status and “Bientôt” use plain text or the neutral gray pair. Never a tinted pill.
+- No colored strip on one side of a card and no half-colored boxes.
+- Only the main header and Welcome use a gradient, between #12036B and #1F06AC. On blue, the main action is accent orange. On white, it is primary blue.
+
+### Icons
+
+- Use only `@phosphor-icons/react`. Icons are 24px, Regular by default. The active tab uses Fill.
+- Shortcuts use 32px Fill icons directly on white, without a tile.
+- Choose the exact meaning, such as an invitation, a photo or a wallet. Never sparkles, magic wands, rockets or lightning bolts.
+- No icon beside text that is already clear. Align the visible glyph with the margin, not its touch area.
+
+### Mobile patterns
+
+- Use full-width rows with thin inset dividers for Aide, Mes cartes and settings. Not stacks of floating cards.
+- Use `BottomSheet` for filters, choices and short help, with a drag handle and dimmed background. Never a centered popup.
+- The blue header collapses into a compact search bar on scroll.
+- Carousels run edge to edge, snap and cut off the next item.
+- Every touch target answers on press with a slight scale or darker shade. No hover-only effects.
+- Use skeletons shaped like the real content. No spinners.
+- Keep touch targets at least 44px with visible keyboard focus. Respect reduced motion and safe areas.
+
+### Shape, depth and rhythm
+
+- Three radii only: 8px small elements, 14px buttons and fields, 20px sheets. Card templates and photo crops keep their own real shape.
+- No border and shadow on the same element. Shadows only on sheets, the center tab and wedding cards.
+- No card inside a card.
+- The side margin is 16px on every mobile screen and everything aligns to it. Use a 4px spacing scale.
+- Use one large element, then compact ones. Never three sections in a row with the same layout.
+- Use at most three text sizes per section. Keep text at least 14px, form fields 16px and tab labels 12px.
+- Use Geist Variable from Fontsource, Latin subset with swap, then Inter, system-ui and sans-serif.
+
+### Images and words
+
+- Real card renders take the visual attention, not UI decoration.
+- Titles name the content directly. No small label above them and no subtitle that repeats them.
+- Write short, natural French. Remove sentences that only sound like marketing.
+- Keep previews small and sharp with WebP and lazy load below the first screen. Optimize for slow connections and low-cost Android phones. Test at 360px first. Give desktop its own comfortable width with tabs at the top.
+- Keep the price and contact in `src/config.ts`. Use tabular numbers with non-breaking spaces as in 5 000 GNF. Only offer WhatsApp contact when a real number is configured. No fabricated users, avatars, popularity, ratings, counts or reviews. No notification or profile controls. Every visible action must work.
 
 ## Screens and navigation
 
 - The current review covers Welcome and Accueil only. Wait for approval before building additional tabs. During review, shortcuts may show relevant Accueil content in place. Keep the existing creation flow usable.
-- Show Welcome on the first visit to the root only. Skip deep links. Use `public/welcome.webp` fading to deep blue, with a large rendered invitation fallback. Use “Votre carte de mariage, prête en 2 minutes.”, one supporting line and “Commencer”.
-- Accueil includes a greeting, search, help, swipeable event chips and a featured design with price and “Créer”. Only Mariage is available. Mark Baptême, Anniversaire and Fiançailles “Bientôt”. Show four shortcuts per row, “Nouveaux modèles” with “Voir tout”, and swipeable banners about the free preview, on-device photos and help. Show “Reprendre ma carte” only with a saved draft.
+- Show Welcome on the first visit to the root only. Skip deep links. Use `public/welcome.webp` fading to deep blue, with three upright card renders as fallback. Use “Votre carte de mariage, prête en 2 minutes.”, one supporting line and “Commencer”.
+- Accueil includes a title, search, help, swipeable event chips and a featured design with price and “Créer”. Only Mariage is available. Mark Baptême, Anniversaire and Fiançailles “Bientôt”. Show four shortcuts per row, “Nouveaux modèles” with “Voir tout”, and rows about help, the free preview and on-device photos. Show “Reprendre ma carte” only with a saved draft.
 - Use six different temporary wedding templates with licensed or fictional sample imagery. The shared list in `src/templates/weddings.ts` drives Accueil and template selection.
-- In the approved next phase, give Accueil, Modèles, Créer, Mes cartes and Aide distinct URLs, back navigation and independent scroll restoration. Fix tabs at the bottom on mobile with a raised central Créer action and clear active states. Within creation steps, replace tabs with a fixed Continuer action.
-- Modèles will have search, style and color filters, a two-column grid with names and prices, and a larger preview with “Utiliser ce modèle”.
+- In the approved next phase, give Accueil, Modèles, Créer, Mes cartes and Aide distinct URLs, back navigation and independent scroll restoration. Fix tabs at the bottom on mobile with a raised central Créer action and clear active states. Creation steps have no tabs and keep their main action fixed at the bottom.
+- Modèles will have search, style and color filters in a bottom sheet, a two-column grid with names and prices, and a larger preview with “Utiliser ce modèle”.
 - Mes cartes will store drafts only on this device without an account. Provide Modifier, Supprimer and an empty state with “Créer ma carte”. Explain that clearing browser data deletes drafts.
 - Aide will explain the steps and payment, answer common questions and offer configured WhatsApp contact.
