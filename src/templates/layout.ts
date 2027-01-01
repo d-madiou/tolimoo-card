@@ -83,13 +83,39 @@ export function spread(slots: Slot[], data: Details): Slot[] {
   const empty = [data.families, data.message].filter(
     (value) => !value.trim(),
   ).length;
-  const start = slots.find((slot) => slot.field === "date")!.y;
+  const start = slots.find(
+    (slot) => "field" in slot && slot.field === "date",
+  )!.y;
   return slots.map((slot) =>
-    slot.y < start
+    "literal" in slot || slot.y < start
       ? slot
       : {
           ...slot,
           y: start + (slot.y - start) * (1 + empty * 0.1) + empty * 10,
         },
   );
+}
+
+export function invitation(color: string, x = 540, y = 100): Slot[] {
+  return [
+    {
+      ...script,
+      literal: "Vous êtes invités",
+      color,
+      x,
+      y,
+      maxWidth: 730,
+      maxSize: 82,
+      maxLines: 1,
+    },
+    {
+      ...text,
+      literal: "à notre mariage",
+      color,
+      x,
+      y: y + 74,
+      maxSize: 34,
+      maxLines: 1,
+    },
+  ];
 }

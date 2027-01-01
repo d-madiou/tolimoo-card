@@ -16,8 +16,9 @@ export type PhotoArea = {
   height: number;
   shape: "rect" | "oval" | "arch";
 };
-export type Slot = {
-  field: keyof Details | "separator";
+export type Slot = (
+  { field: keyof Details | "separator" } | { literal: string }
+) & {
   x: number;
   /** Vertical center of the text block. */
   y: number;

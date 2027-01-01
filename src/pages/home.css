@@ -145,10 +145,11 @@ html:has(.dashboard) {
   min-width: 0;
   height: 44px;
   border-radius: var(--radius-control);
+  caret-color: var(--color-primary);
+  font-size: max(16px, 1rem);
 }
-.lookup input::placeholder {
-  color: var(--color-ink);
-  opacity: 0.7;
+.lookup:has(input:placeholder-shown) {
+  padding-right: 52px;
 }
 .lookup:focus-within {
   outline: 2px solid var(--color-accent);

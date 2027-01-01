@@ -1,3 +1,4 @@
+import { Recovery } from "./components/Recovery";
 import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Navigate, Routes, Route } from "react-router";
@@ -14,6 +15,7 @@ createRoot(document.getElementById("root")!).render(
     <BrowserRouter>
       <div className="flex min-h-dvh flex-col">
         <Routes>
+          <Route path="/retrouver" element={<Recovery page />} />
           <Route path="/" element={<Home />} />
           <Route
             path="/creer"

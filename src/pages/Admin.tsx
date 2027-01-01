@@ -1,3 +1,15 @@
+import { AppBar } from "../components/AppBar";
+import {
+  ArrowLeftIcon,
+  CaretRightIcon,
+  MagnifyingGlassIcon,
+  SignOutIcon,
+  WhatsappLogoIcon,
+  EyeIcon,
+  EyeSlashIcon,
+} from "@phosphor-icons/react";
+import { weddings } from "../templates/weddings";
+import "./admin.css";
 import { useState, useEffect } from "react";
 import { DetailsForm } from "../components/DetailsForm";
 import { api, ApiError, whatsapp } from "../lib/api";
@@ -12,8 +24,18 @@ import {
 } from "../lib/orders";
 import type { Details } from "../templates/card";
 
+const labels = {
+  a_verifier: "À vérifier",
+  en_attente_paiement: "En attente",
+  approuvee: "Approuvée",
+  refusee: "Refusée",
+};
 const time = (at: number) =>
-  new Date(at * 1000).toLocaleString("fr-FR", { timeZone: "Africa/Conakry" });
+  new Date(at * 1000).toLocaleString("fr-FR", {
+    dateStyle: "short",
+    timeStyle: "short",
+    timeZone: "Africa/Conakry",
+  });
 type Action = (
   name: string,
   extra?: { reason?: string; details?: Details },
@@ -23,116 +45,204 @@ function Review({ order, act }: { order: AdminOrder; act: Action }) {
   const [editing, edit] = useState(false);
   const link = location.origin + "/commande/" + order.token;
   const message = `Bonjour, votre commande TolimooCard ${order.code} : ${statuses[order.status]}. ${order.reason ?? ""} Votre lien privé : ${link}`;
+  const [decision, choose] = useState<"approve" | "refuse">();
+  useEffect(() => {
+    if (decision) document.getElementById("decision")?.focus();
+  }, [decision]);
+  const latest = order.payments[0];
+  const reviewable =
+    order.status === "a_verifier" || order.status === "refusee";
   return (
     <>
-      <h2 className="text-section">
-        {order.code} · {statuses[order.status]}
-      </h2>
-      <p>
-        +{order.phone} · {order.template} · {amountText(order.amount)}
-        <br />
-        {time(order.created)}
-      </p>
-      {order.payments.map(({ operator, reference, submitted }, i) => (
-        <p key={operator + reference} className={i === 0 ? "font-bold" : ""}>
-          {operators[operator]} · {reference}
-          <br />
-          {time(submitted)}
-        </p>
-      ))}
-      {order.reason && <p>{order.reason}</p>}
-      {editing ? (
-        <>
-          <button className="action neutral-action" onClick={() => edit(false)}>
-            Annuler
-          </button>
-          <DetailsForm
-            admin
-            data={details}
-            update={update}
-            next={() => act("correct", { details })}
-          />
-        </>
-      ) : (
-        <>
-          <dl>
-            {fields.map(({ key, label }) => (
-              <div className="border-b border-line py-2" key={key}>
-                <dt>{label}</dt>
-                <dd className="font-semibold">{order.details[key] || "—"}</dd>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-page">{order.code}</h1>
+        <span className="state">{statuses[order.status]}</span>
+      </div>
+      <div className="review-grid">
+        <section className="grid min-w-0 content-start gap-4">
+          <div className="receipt">
+            <div>
+              <h2 className="font-semibold">Paiement</h2>
+              <strong className="text-section">
+                {amountText(order.amount)}
+              </strong>
+            </div>
+            {latest ? (
+              <div>
+                <span>{operators[latest.operator]}</span>
+                <time className="text-small">{time(latest.submitted)}</time>
+                <strong
+                  className="w-full min-w-0 select-all text-body font-semibold"
+                  aria-label="Référence de la transaction"
+                >
+                  {latest.reference}
+                </strong>
               </div>
-            ))}
-          </dl>
-          <button className="action neutral-action" onClick={() => edit(true)}>
-            Corriger le texte
-          </button>
-          {order.status === "a_verifier" && (
-            <>
-              <p>
-                Vérifiez le montant et la dernière référence dans votre compte
-                mobile money avant d’approuver.
-              </p>
-              <button
-                className="action primary-action"
-                onClick={() => act("approve")}
-              >
-                Approuver
-              </button>
+            ) : (
+              <p>Aucune référence reçue.</p>
+            )}
+          </div>
+          {order.reason && <p>Motif du refus · {order.reason}</p>}
+          {reviewable &&
+            !editing &&
+            (!decision ? (
+              <div className="flex gap-3">
+                {order.status === "a_verifier" && (
+                  <button
+                    className="action neutral-action flex-1"
+                    onClick={() => choose("refuse")}
+                  >
+                    Refuser
+                  </button>
+                )}
+                <button
+                  className="action primary-action flex-1"
+                  onClick={() => choose("approve")}
+                >
+                  {order.status === "refusee"
+                    ? "Annuler le refus et approuver"
+                    : "Approuver"}
+                </button>
+              </div>
+            ) : (
               <form
                 className="grid gap-3"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  act("refuse", {
-                    reason: String(new FormData(e.currentTarget).get("reason")),
-                  });
+                  if (decision === "approve") act("approve");
+                  else
+                    act("refuse", {
+                      reason: String(
+                        new FormData(e.currentTarget).get("reason"),
+                      ),
+                    });
                 }}
               >
-                <label>
-                  Motif du refus
-                  <input
-                    className="field"
-                    name="reason"
-                    required
-                    maxLength={300}
-                  />
-                </label>
-                <button className="action neutral-action">Refuser</button>
+                {decision === "approve" ? (
+                  <p id="decision" tabIndex={-1}>
+                    Avez-vous vérifié le versement de{" "}
+                    <b>{amountText(order.amount)}</b> et la référence sur le
+                    compte mobile money ? L’approbation ouvre le téléchargement
+                    HD.
+                  </p>
+                ) : (
+                  <label>
+                    Motif du refus
+                    <textarea
+                      id="decision"
+                      name="reason"
+                      className="field"
+                      maxLength={300}
+                      required
+                    />
+                  </label>
+                )}
+                <button className="action primary-action">
+                  {decision === "approve"
+                    ? "Confirmer l’approbation"
+                    : "Confirmer le refus"}
+                </button>
+                <button
+                  className="action neutral-action"
+                  type="button"
+                  onClick={() => choose(undefined)}
+                >
+                  Annuler
+                </button>
               </form>
-            </>
-          )}
-          {order.status === "refusee" && (
-            <>
-              <p>
-                Refusé par erreur ? Vérifiez le montant et la dernière référence
-                dans votre compte mobile money.
-              </p>
-              <button
-                className="action neutral-action"
-                onClick={() => act("approve")}
-              >
-                Annuler le refus et approuver
-              </button>
-            </>
-          )}
+            ))}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
+            <strong>+{order.phone}</strong>
+            <time className="text-small">{time(order.created)}</time>
+          </div>
           <a
             href={whatsapp(order.phone, message)}
             target="_blank"
             rel="noreferrer"
-            className="action primary-action"
+            className={
+              reviewable ? "action neutral-action" : "action primary-action"
+            }
           >
+            <WhatsappLogoIcon size={24} />
             Prévenir le client
           </a>
-          {order.audit.map(({ action, at }, i) => (
-            <p key={i}>
-              {time(at)} · {auditActions[action]}
-            </p>
-          ))}
-        </>
+        </section>
+        <section className="grid min-w-0 content-start gap-3">
+          <h2 className="text-section">
+            Carte ·{" "}
+            {weddings.find((t) => t.id === order.template)?.name ??
+              order.template}
+          </h2>
+          {editing ? (
+            <>
+              <button
+                className="action neutral-action"
+                onClick={() => {
+                  update(order.details);
+                  edit(false);
+                }}
+              >
+                Annuler
+              </button>
+              <DetailsForm
+                admin
+                data={details}
+                update={update}
+                next={() => act("correct", { details })}
+              />
+            </>
+          ) : (
+            <>
+              <dl className="facts">
+                {fields.map(({ key, label }) => (
+                  <div key={key}>
+                    <dt>{label}</dt>
+                    <dd>{order.details[key] || "—"}</dd>
+                  </div>
+                ))}
+              </dl>
+              <button
+                className="action neutral-action"
+                onClick={() => {
+                  choose(undefined);
+                  edit(true);
+                }}
+              >
+                Corriger le texte
+              </button>
+            </>
+          )}
+        </section>
+      </div>
+      {(order.payments.length > 0 || order.audit.length > 0) && (
+        <section>
+          <h2 className="text-section">Historique</h2>
+          <dl className="facts">
+            {[
+              ...order.payments.map((p) => ({
+                at: p.submitted,
+                text: operators[p.operator] + " · " + p.reference,
+              })),
+              ...order.audit.map((a) => ({
+                at: a.at,
+                text: auditActions[a.action],
+              })),
+            ]
+              .sort((a, b) => b.at - a.at)
+              .map(({ at, text }, i) => (
+                <div key={i}>
+                  <dt>{time(at)}</dt>
+                  <dd>{text}</dd>
+                </div>
+              ))}
+          </dl>
+        </section>
       )}
     </>
   );
 }
 export default function Admin() {
+  const [visible, reveal] = useState(false);
   const [summary, set] = useState<Summary>();
   const [login, showLogin] = useState(false);
   const [order, select] = useState<AdminOrder>();
@@ -157,6 +267,7 @@ export default function Admin() {
     };
   }, []);
   function reset() {
+    reveal(false);
     set(undefined);
     select(undefined);
     showLogin(true);
@@ -193,55 +304,86 @@ export default function Admin() {
       ),
     );
   }
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [order, offset, login]);
   return (
-    <main className="mx-auto w-full max-w-xl px-4 py-6 break-words">
-      <h1 className="text-page">Commandes</h1>
-      <fieldset className="grid min-w-0 gap-4 pt-4" disabled={busy}>
-        {login ? (
-          <form
-            className="grid gap-4"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const password = new FormData(e.currentTarget).get("password");
+    <>
+      <AppBar title="Administration">
+        {summary ? (
+          <button
+            disabled={busy}
+            className="icon-button"
+            title="Se déconnecter"
+            aria-label="Se déconnecter"
+            onClick={() =>
               void run(async () => {
-                await api("admin/login", { password });
-                await list();
-              });
-            }}
+                await api("admin/logout", {});
+                reset();
+              })
+            }
           >
-            <label>
-              Mot de passe
-              <input
-                required
-                name="password"
-                autoComplete="current-password"
-                type="password"
-                className="field"
-              />
-            </label>
-            <button className="action primary-action">Se connecter</button>
-          </form>
-        ) : (
-          summary && (
-            <>
-              <button
-                className="action neutral-action"
-                onClick={() =>
-                  void run(async () => {
-                    await api("admin/logout", {});
-                    reset();
-                  })
-                }
-              >
-                Se déconnecter
+            <SignOutIcon size={24} />
+          </button>
+        ) : undefined}
+      </AppBar>
+      <main className={login ? "workspace pt-12" : "workspace console-page"}>
+        <fieldset className="grid min-w-0 grid-cols-1 gap-5" disabled={busy}>
+          {login ? (
+            <form
+              className="grid gap-4"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const password = new FormData(e.currentTarget).get("password");
+                void run(async () => {
+                  await api("admin/login", { password });
+                  await list();
+                });
+              }}
+            >
+              <h1 className="text-page">Connexion</h1>
+              <label>
+                Mot de passe
+                <div className="relative">
+                  <input
+                    required
+                    name="password"
+                    autoComplete="current-password"
+                    type={visible ? "text" : "password"}
+                    className="field pr-12"
+                  />
+                  <button
+                    className="icon-button absolute top-0.5 right-1"
+                    type="button"
+                    aria-label={
+                      visible
+                        ? "Masquer le mot de passe"
+                        : "Afficher le mot de passe"
+                    }
+                    onClick={() => reveal(!visible)}
+                  >
+                    {visible ? (
+                      <EyeSlashIcon size={24} />
+                    ) : (
+                      <EyeIcon size={24} />
+                    )}
+                  </button>
+                </div>
+              </label>
+              <button className="action primary-action">
+                {busy ? "Connexion…" : "Se connecter"}
               </button>
+            </form>
+          ) : summary ? (
+            <>
               {order ? (
                 <>
                   <button
-                    className="action neutral-action"
+                    className="action neutral-action justify-self-start"
                     onClick={() => void run(() => list(offset))}
                   >
-                    Toutes les commandes
+                    <ArrowLeftIcon size={24} />
+                    Commandes
                   </button>
                   <Review
                     key={order.code + order.revision}
@@ -251,50 +393,70 @@ export default function Admin() {
                 </>
               ) : (
                 <>
-                  <p>
-                    Commandes et recettes approuvées
-                    <br />
-                    Aujourd’hui · {summary.today} ·{" "}
-                    {amountText(summary.todayRevenue)}
-                    <br />
-                    Ce mois · {summary.month} ·{" "}
-                    {amountText(summary.monthRevenue)}
-                  </p>
-                  <form
-                    className="grid gap-3"
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      void run(() => list());
-                    }}
-                  >
-                    <label>
-                      Code, téléphone ou référence
+                  <section className="ledger">
+                    <h2>Recettes approuvées</h2>
+                    {[
+                      ["Aujourd’hui", summary.today, summary.todayRevenue],
+                      ["Ce mois", summary.month, summary.monthRevenue],
+                    ].map(([name, count, total]) => (
+                      <div key={name}>
+                        <p>{name}</p>
+                        <strong>{amountText(Number(total))}</strong>
+                        <p>
+                          {count} commande{Number(count) > 1 ? "s" : ""}
+                        </p>
+                      </div>
+                    ))}
+                  </section>
+                  <div className="queue-heading">
+                    <h1 className="text-page">Commandes</h1>
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        void run(() => list());
+                      }}
+                    >
                       <input
                         className="field"
+                        aria-label="Code, téléphone ou référence"
+                        placeholder="Code, téléphone ou référence"
                         type="search"
                         maxLength={80}
                         value={search}
                         onChange={(e) => query(e.target.value)}
                       />
-                    </label>
-                    <button className="action neutral-action">
-                      Rechercher
-                    </button>
-                  </form>
-                  <div>
+                      <button
+                        aria-label="Rechercher"
+                        className="action primary-action px-3"
+                      >
+                        <MagnifyingGlassIcon size={24} />
+                      </button>
+                    </form>
+                  </div>
+                  <div aria-busy={busy}>
                     {summary.orders.map((item) => (
                       <button
                         key={item.code}
-                        className="press w-full border-b border-line py-3 text-left"
+                        className="press queue-row"
                         onClick={() => detail(item.code)}
                       >
-                        <b>
-                          {item.code} · {statuses[item.status]}
-                        </b>
-                        <br />+{item.phone} · {time(item.created)}
+                        <strong>{item.code}</strong>
+                        <span>+{item.phone}</span>
+                        <time>{time(item.created)}</time>
+                        <span
+                          className="state"
+                          data-priority={item.status === "a_verifier"}
+                        >
+                          {labels[item.status]}
+                        </span>
+                        <CaretRightIcon size={24} />
                       </button>
                     ))}
-                    {!summary.orders.length && <p>Aucune commande.</p>}
+                    {!summary.orders.length && (
+                      <p className="border-y border-line py-6 text-center">
+                        Aucune commande.
+                      </p>
+                    )}
                   </div>
                   {offset > 0 && (
                     <button
@@ -315,14 +477,20 @@ export default function Admin() {
                 </>
               )}
             </>
-          )
+          ) : (
+            <div
+              className="h-36 rounded-control bg-neutral"
+              role="status"
+              aria-label="Chargement"
+            />
+          )}
+        </fieldset>
+        {error && (
+          <p role="alert" className="sticky bottom-0 bg-surface py-4">
+            {error}
+          </p>
         )}
-      </fieldset>
-      {error && (
-        <p role="alert" className="sticky bottom-0 bg-surface py-4">
-          {error}
-        </p>
-      )}
-    </main>
+      </main>
+    </>
   );
 }

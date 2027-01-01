@@ -16,6 +16,14 @@ export const fields: Field[] = [
   { key: "families", label: "Familles", limit: 80, optional: true },
   { key: "message", label: "Petit message", limit: 100, optional: true },
 ];
+export const formTitles = ["Les mariés et la date", "Le lieu et le message"];
+export function pageFields(page?: 1 | 2) {
+  if (!page) return fields;
+  return fields.filter(
+    (field) =>
+      ["bride", "groom", "date", "time"].includes(field.key) === (page === 1),
+  );
+}
 export function today() {
   const now = new Date();
   return new Date(now.getTime() - now.getTimezoneOffset() * 60000)
@@ -32,8 +40,8 @@ export function validate(field: Field, value: string, allowPast = false) {
     return "Choisissez aujourd’hui ou une date à venir.";
   return "";
 }
-export function valid(data: Details) {
-  return fields.every((field) => !validate(field, data[field.key]));
+export function valid(data: Details, page?: 1 | 2) {
+  return pageFields(page).every((field) => !validate(field, data[field.key]));
 }
 
 const frenchDate = new Intl.DateTimeFormat("fr-FR", { dateStyle: "full" });

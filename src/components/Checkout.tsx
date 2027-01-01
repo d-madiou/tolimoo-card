@@ -87,7 +87,8 @@ export function Checkout({
             {details.venue}, {details.city}
           </div>
           <p>
-            Après la commande, seul le service d’aide pourra modifier le texte.
+            Une fois le paiement confirmé, vous pourrez modifier le texte, la
+            photo et le modèle.
           </p>
           <label>
             Numéro WhatsApp
@@ -105,7 +106,7 @@ export function Checkout({
           )}
           {error && <p role="alert">{error}</p>}
           <button
-            className="action primary-action"
+            className="action primary-action disabled:bg-primary disabled:text-surface"
             disabled={busy || !settings?.payment}
           >
             Commander {settings && amountText(settings.amount)}

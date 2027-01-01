@@ -1,0 +1,76 @@
+@reference "../index.css";
+
+.workspace-bar {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  padding-top: env(safe-area-inset-top);
+  background: linear-gradient(var(--color-deep), var(--color-primary));
+  color: var(--color-surface);
+}
+.workspace-bar > div {
+  @apply mx-auto flex max-w-5xl items-center gap-3 px-4 py-2;
+}
+.workspace-bar span {
+  @apply flex-1 border-l border-surface/40 pl-3 text-button;
+}
+.workspace-bar :focus-visible {
+  outline-color: var(--color-surface);
+}
+.workspace-bar .icon-button:active {
+  background: var(--color-deep);
+}
+.workspace {
+  @apply mx-auto grid w-full min-w-0 max-w-md grid-cols-1 content-start gap-5 px-4 pt-6;
+  overflow-wrap: anywhere;
+  padding-bottom: calc(32px + env(safe-area-inset-bottom));
+  font-variant-numeric: tabular-nums;
+}
+.workspace label {
+  @apply grid min-w-0 gap-2 text-small font-semibold;
+}
+.workspace .action,
+.order-actions .action {
+  @apply gap-2 text-center;
+}
+.workspace .action svg,
+.order-actions svg {
+  flex-shrink: 0;
+}
+.workspace .primary-action,
+.order-actions .primary-action {
+  min-height: 52px;
+}
+.workspace [role="alert"] {
+  @apply rounded-small bg-ink p-3 text-small text-surface;
+}
+.workspace :focus-visible {
+  scroll-margin-block: 88px;
+}
+.workspace fieldset {
+  min-width: 0;
+}
+.order-actions {
+  @apply mt-4 grid gap-3;
+}
+.receipt {
+  @apply grid gap-3 rounded-control bg-neutral p-4;
+}
+.receipt > div {
+  @apply flex flex-wrap items-center justify-between gap-2;
+}
+.receipt > div + div {
+  @apply border-t border-ink/20 pt-3;
+}
+.operator-choice {
+  @apply grid grid-cols-2 gap-2;
+}
+.operator-choice button {
+  @apply min-h-12 rounded-control px-1 text-small font-semibold;
+}
+.operator-choice button[aria-pressed="true"] {
+  @apply bg-primary text-surface;
+}
+.operator-choice button[aria-pressed="false"] {
+  @apply bg-neutral text-ink;
+}

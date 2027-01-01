@@ -151,7 +151,9 @@ export function renderCard(
     time: formatTime(data.time),
   };
   for (const slot of spread(template.slots, data)) {
-    const value = fields[slot.field].trim().replace(/\s+/g, " ");
+    const value = ("literal" in slot ? slot.literal : fields[slot.field])
+      .trim()
+      .replace(/\s+/g, " ");
     if (value) drawSlot(ctx, slot, value);
   }
   if (marked) watermark(ctx);

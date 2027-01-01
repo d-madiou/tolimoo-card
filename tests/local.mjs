@@ -66,21 +66,22 @@ async function stop() {
 }
 try {
   execFileSync(binary, ["d1", "migrations", "apply", "DB", ...flags], options);
-  execFileSync(
-    binary,
-    [
-      "kv",
-      "key",
-      "put",
-      "ivoire.webp",
-      "--binding",
-      "HD",
-      "--path",
-      "private/hd/ivoire.webp",
-      ...flags,
-    ],
-    options,
-  );
+  for (const id of ["ivoire", "rose"])
+    execFileSync(
+      binary,
+      [
+        "kv",
+        "key",
+        "put",
+        id + ".webp",
+        "--binding",
+        "HD",
+        "--path",
+        "private/hd/" + id + ".webp",
+        ...flags,
+      ],
+      options,
+    );
   await start({});
   const blocked = await globalThis.fetch(origin + "/api/orders/create", {
     method: "POST",

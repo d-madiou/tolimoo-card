@@ -28,7 +28,7 @@ async function post(path, data = {}, status = 200) {
   }
   if (path === "orders/hd" && status === 200) {
     assert.ok(
-      (await readFile("private/hd/ivoire.webp")).equals(
+      (await readFile("private/hd/" + data.template + ".webp")).equals(
         new Uint8Array(await response.arrayBuffer()),
       ),
     );
@@ -68,6 +68,11 @@ assert.equal((await status()).amount, 5000);
 const hd = { token, template: "ivoire" };
 await post("orders/hd", hd, 403);
 await post(
+  "orders/edit",
+  { token, details, template: "rose", revision: 0 },
+  403,
+);
+await post(
   "orders/hd",
   { ...hd, token: token.slice(0, -1) + (token.endsWith("a") ? "b" : "a") },
   404,
@@ -79,6 +84,11 @@ const payment = {
 };
 await post("orders/pay", payment);
 await post("orders/hd", hd, 403);
+await post(
+  "orders/edit",
+  { token, details, template: "rose", revision: 0 },
+  403,
+);
 await post("admin/login", { password: env.ADMIN_PASSWORD });
 assert.ok(
   (await post("admin/list", { search: payment.reference })).orders.some(
@@ -92,6 +102,11 @@ const refused = await post("admin/refuse", {
 });
 assert.equal(refused.status, "refusee");
 await post("orders/hd", hd, 403);
+await post(
+  "orders/edit",
+  { token, details, template: "rose", revision: 0 },
+  403,
+);
 await post(
   "orders/pay",
   { ...payment, reference: payment.reference.toUpperCase() },
@@ -112,6 +127,30 @@ assert.equal(approved.audit.length, 3);
 assert.equal(approved.payments.length, 2);
 assert.equal((await status()).details.venue, "Mairie");
 await post("orders/hd", { token, template: "rose" }, 403);
+await post("orders/hd", hd);
+const edit = {
+  token,
+  revision: approved.revision,
+  details: { ...details, bride: "Fatou" },
+  template: "rose",
+  amount: 1,
+  status: "refusee",
+};
+await post("orders/edit", { ...edit, template: "missing" }, 400);
+await post("orders/edit", { ...edit, details: { ...details, bride: "" } }, 400);
+const saved = await post("orders/edit", edit);
+assert.equal(saved.status, "approuvee");
+assert.equal(saved.amount, 5000);
+assert.equal(saved.details.bride, "Fatou");
+assert.equal((await status()).template, "rose");
+await post("orders/edit", edit, 409);
+await post("orders/hd", hd, 403);
+await post("orders/hd", { token, template: "rose" });
+await post("orders/edit", {
+  ...edit,
+  revision: saved.revision,
+  template: "ivoire",
+});
 await post("orders/hd", hd);
 assert.ok((await post("admin/list", { search: phone })).todayRevenue >= 5000);
 const other = await post("orders/create", { ...body, template: "rose" }, 201);

@@ -21,7 +21,7 @@ removes them. Use Aide to recover an order with the code and WhatsApp number,
 then choose a photo again if needed. The health check is `GET /api/health`.
 
 Run `npm run test:orders` for an isolated Wrangler test with disposable settings,
-D1 migrations and a local KV namespace. This requires `private/hd/ivoire.webp`.
+D1 migrations and a local KV namespace. This requires `private/hd/ivoire.webp` and `private/hd/rose.webp`.
 For interactive testing copy `.dev.vars.example` to ignored `.dev.vars` and fill it
 with disposable settings. Build and use the same Wrangler state for all commands.
 
@@ -119,6 +119,7 @@ approval. Refused references stay reserved per operator.
 To undo a mistaken refusal, open the order and choose **Annuler le refus et
 approuver**. It keeps the same reference and adds its own audit entry. Order counts use
 creation time and revenue uses approval time, both in Conakry time (UTC).
+Anyone holding an approved order link can update the card text and template repeatedly. Saving replaces the current version and only the selected HD frame is served. Already downloaded copies remain usable. Payment records and the recovery number stay fixed.
 Audit rows record each decision and correction with its timestamp and revision.
 Never capture request bodies, admin cookies, full order URLs or WhatsApp links in logs.
 Keep access logging and third-party analytics off for private routes.

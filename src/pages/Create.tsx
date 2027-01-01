@@ -1,21 +1,19 @@
-import { valid } from "../lib/details";
-import { useEffect, useRef, useState } from "react";
+import { valid, formTitles } from "../lib/details";
+import { useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { ArrowLeftIcon } from "@phosphor-icons/react";
 import "@fontsource/great-vibes/latin-400.css";
 import "@fontsource/montserrat/latin-400.css";
 import "@fontsource/montserrat/latin-600.css";
-import { CardSkeleton } from "../components/Skeletons";
+import { Preview } from "../components/Preview";
 import { PhotoEditor } from "../components/PhotoEditor";
 import { DetailsForm } from "../components/DetailsForm";
 import { Checkout } from "../components/Checkout";
 import { useDraft } from "../lib/drafts";
-import { type Position } from "../lib/photo";
-import { prepareTemplate, renderCard } from "../lib/renderCard";
-import { card, type Details, type Template } from "../templates/card";
+import type { Details, Template } from "../templates/card";
 import { weddings } from "../templates/weddings";
 
-const titles = ["Votre photo", "Vos informations", "Votre aperçu"];
+const titles = ["Votre photo", ...formTitles, "Votre aperçu"];
 const empty: Details = {
   bride: "",
   groom: "",
@@ -26,69 +24,6 @@ const empty: Details = {
   families: "",
   message: "",
 };
-
-function Preview({
-  design,
-  data,
-  photo,
-  position,
-}: {
-  design: Template;
-  data: Details;
-  photo: HTMLCanvasElement;
-  position: Position;
-}) {
-  const target = useRef<HTMLCanvasElement>(null);
-  const [status, setStatus] = useState<"loading" | "ready" | "error">(
-    "loading",
-  );
-  useEffect(() => {
-    let active = true;
-    prepareTemplate(design)
-      .then((template) => {
-        if (!active || !target.current) return;
-        const canvas = renderCard(
-          template,
-          data,
-          photo,
-          position,
-          { width: card.width / 2, height: card.height / 2 },
-          true,
-        );
-        target.current.getContext("2d")!.drawImage(canvas, 0, 0);
-        setStatus("ready");
-      })
-      .catch(() => {
-        if (active) setStatus("error");
-      });
-    return () => {
-      active = false;
-    };
-  }, [design, data, photo, position]);
-  return (
-    <>
-      {status === "loading" && (
-        <div role="status" aria-label="Préparation de l’aperçu">
-          <CardSkeleton />
-        </div>
-      )}
-      {status === "error" && (
-        <p role="alert" className="py-6">
-          Impossible de créer l’aperçu. Revenez à vos informations et réessayez.
-        </p>
-      )}
-      <canvas
-        hidden={status !== "ready"}
-        ref={target}
-        width={card.width / 2}
-        height={card.height / 2}
-        className="aspect-9/16 w-full shadow-card"
-        role="img"
-        aria-label={`Aperçu du modèle ${design.name} pour ${data.bride} et ${data.groom}`}
-      />
-    </>
-  );
-}
 
 export default function Create() {
   const location = useLocation();
@@ -109,13 +44,14 @@ function Editor({ design }: { design: Template }) {
     warningText,
   } = useDraft("draft:" + design.id, empty);
   const requested = location.state?.step;
-  const step = !photo
-    ? 0
-    : requested === 2 && valid(data)
-      ? 2
-      : requested === 1 || requested === 2
+  const step =
+    !photo || ![1, 2, 3].includes(requested)
+      ? 0
+      : requested === 1 || !valid(data, 1)
         ? 1
-        : 0;
+        : requested === 2 || !valid(data, 2)
+          ? 2
+          : 3;
   function next() {
     void navigate("/creer" + location.search, { state: { step: step + 1 } });
   }
@@ -148,7 +84,7 @@ function Editor({ design }: { design: Template }) {
         </div>
         <span className="price px-3 text-small">
           <span className="sr-only">Étape </span>
-          {step + 1} sur 3
+          {step + 1} sur {titles.length}
         </span>
       </div>
       <h1
@@ -170,14 +106,16 @@ function Editor({ design }: { design: Template }) {
           onNext={next}
         />
       )}
-      {step === 1 && (
+      {(step === 1 || step === 2) && (
         <DetailsForm
+          key={step}
+          page={step}
           data={data}
           update={(d) => update(photo, position, d)}
           next={next}
         />
       )}
-      {step === 2 && photo && (
+      {step === 3 && photo && (
         <>
           <div className="mx-auto mt-4 w-full max-w-sm">
             <Preview
@@ -187,7 +125,7 @@ function Editor({ design }: { design: Template }) {
               position={position}
             />
           </div>
-          <button onClick={back} className="action neutral-action mt-6 w-full">
+          <button onClick={back} className="action neutral-action my-4 w-full">
             Modifier
           </button>
           <Checkout

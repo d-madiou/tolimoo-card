@@ -1,5 +1,8 @@
+import { PaidEditor } from "../components/PaidEditor";
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router";
+import { AppBar } from "../components/AppBar";
+import { CopyIcon, WhatsappLogoIcon } from "@phosphor-icons/react";
+import { useParams } from "react-router";
 import { PhotoEditor } from "../components/PhotoEditor";
 import { CardSkeleton } from "../components/Skeletons";
 import { api, whatsapp } from "../lib/api";
@@ -32,7 +35,7 @@ function PaymentForm({
   const account = payment[operator];
   return (
     <form
-      className="grid gap-3"
+      className="grid gap-4"
       onSubmit={(e) => {
         e.preventDefault();
         wait(true);
@@ -43,55 +46,66 @@ function PaymentForm({
           .finally(() => wait(false));
       }}
     >
-      <label>
-        Opérateur
-        <select
-          className="field"
-          value={operator}
-          onChange={(e) => {
-            select(e.target.value as Operator);
-            report("");
-          }}
-        >
+      <fieldset>
+        <legend className="mb-2 text-small font-semibold">Opérateur</legend>
+        <div className="operator-choice">
           {Object.entries(operators).map(([key, name]) => (
-            <option value={key} key={key}>
+            <button
+              type="button"
+              key={key}
+              className="press"
+              aria-pressed={operator === key}
+              onClick={() => {
+                select(key as Operator);
+                report("");
+              }}
+            >
               {name}
-            </option>
+            </button>
           ))}
-        </select>
-      </label>
-      <p>
-        Envoyez le montant à <b>{account.name}</b>
-        <br />
-        {account.number}
-      </p>
-      <button
-        className="action neutral-action"
-        type="button"
-        onClick={async () => {
-          try {
-            await navigator.clipboard.writeText(account.number);
-            report("Numéro copié.");
-          } catch {
-            report("Sélectionnez le numéro pour le copier.");
-          }
-        }}
-      >
-        Copier le numéro
-      </button>
+        </div>
+      </fieldset>
+      <div className="receipt">
+        <div>
+          <span>Destinataire</span>
+          <strong>{account.name}</strong>
+        </div>
+        <div>
+          <strong className="select-all text-section">{account.number}</strong>
+          <button
+            className="action bg-ink px-3 text-surface"
+            aria-label="Copier le numéro"
+            type="button"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(account.number);
+                report("Numéro copié.");
+              } catch {
+                report("Sélectionnez le numéro pour le copier.");
+              }
+            }}
+          >
+            <CopyIcon size={24} />
+            Copier
+          </button>
+        </div>
+      </div>
       <label>
         Référence de la transaction
         <input
           className="field"
           required
           name="reference"
+          key={operator}
+          autoComplete="off"
+          spellCheck={false}
           minLength={3}
           maxLength={64}
         />
       </label>
       {message && <p role="status">{message}</p>}
       <button disabled={busy} className="action primary-action">
-        J'ai payé
+        {busy ? "Envoi…" : "J’ai payé"}
       </button>
     </form>
   );
@@ -222,10 +236,13 @@ function Downloads({ order, token }: { order: Order; token: string }) {
   );
 }
 function Tracking({ token }: { token: string }) {
+  const [editing, edit] = useState<Order>();
+  const [notice, notify] = useState("");
   const [result, set] = useState<Result>();
   const [error, report] = useState("");
   const [tick, bump] = useState(0);
   useEffect(() => {
+    if (editing) return;
     let active = true,
       timer = 0;
     async function poll() {
@@ -249,70 +266,130 @@ function Tracking({ token }: { token: string }) {
       active = false;
       clearTimeout(timer);
     };
-  }, [token, tick]);
+  }, [token, tick, editing]);
   const order = result?.order,
     payment = result?.payment;
   const refresh = () => bump((t) => t + 1);
+  if (editing)
+    return (
+      <>
+        <AppBar title="Modifier ma carte" />
+        <main className="workspace">
+          <PaidEditor
+            order={editing}
+            token={token}
+            close={(saved, warning) => {
+              notify(
+                saved ? (warning ?? "Votre carte a été mise à jour.") : "",
+              );
+              if (saved)
+                set((prev) => (prev ? { ...prev, order: saved } : prev));
+              edit(undefined);
+              window.scrollTo(0, 0);
+            }}
+          />
+        </main>
+      </>
+    );
+
   return (
-    <main className="mx-auto grid min-w-0 w-full max-w-md grid-cols-1 gap-4 px-4 py-6 break-words">
-      <Link className="action neutral-action" to="/">
-        Accueil
-      </Link>
-      <h1 className="text-page">Commande {order?.code}</h1>
-      {error && (
-        <>
-          <p role="alert">{error}</p>
-          <button className="action neutral-action" onClick={refresh}>
-            Actualiser
-          </button>
-        </>
-      )}
-      {order && (
-        <>
-          <p>Conservez ce code. Gardez le lien de cette page privé.</p>
-          <p>
-            {order.details.bride} et {order.details.groom}
-            <br />
-            {formatDate(order.details.date)} à {formatTime(order.details.time)}
-            <br />
-            {order.details.venue}, {order.details.city}
+    <>
+      <AppBar title="Ma commande" />
+      <main className="workspace">
+        <div>
+          <h1 className="text-page">
+            {order?.status === "en_attente_paiement" ||
+            order?.status === "refusee"
+              ? "Paiement"
+              : "Suivi de commande"}
+          </h1>
+          {order && (
+            <p className="mt-1 text-small">
+              Commande <b>{order.code}</b>
+            </p>
+          )}
+        </div>
+        {error && (
+          <>
+            <p role="alert">{error}</p>
+            <button className="action neutral-action" onClick={refresh}>
+              Actualiser
+            </button>
+          </>
+        )}
+        {order && (
+          <>
+            {notice && (
+              <p className="rounded-small bg-neutral p-3" role="status">
+                {notice}
+              </p>
+            )}
+            <div className="border-y border-line py-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <strong className="text-page">
+                  {amountText(order.amount)}
+                </strong>
+                <span aria-live="polite" className="text-small font-semibold">
+                  {statuses[order.status]}
+                </span>
+              </div>
+              <p className="mt-2 font-semibold">
+                {order.details.bride} et {order.details.groom}
+              </p>
+              <p className="text-small">
+                {formatDate(order.details.date)} à{" "}
+                {formatTime(order.details.time)}
+                <br />
+                {order.details.venue}, {order.details.city}
+              </p>
+            </div>
+            {order.reason && (
+              <p>
+                Motif du refus : {order.reason}. Envoyez une nouvelle référence.
+              </p>
+            )}
+            {order.status === "a_verifier" ? (
+              <p>
+                Nous vérifions votre paiement. Cette page se met à jour
+                automatiquement.
+              </p>
+            ) : order.status === "approuvee" ? (
+              <>
+                <button
+                  className="action neutral-action"
+                  onClick={() => edit(order)}
+                >
+                  Modifier ma carte
+                </button>
+                <Downloads key={order.revision} order={order} token={token} />
+              </>
+            ) : payment ? (
+              <PaymentForm token={token} payment={payment} refresh={refresh} />
+            ) : (
+              <p>Paiement indisponible.</p>
+            )}
+            {payment && (
+              <a
+                className="action neutral-action"
+                href={whatsapp(
+                  payment.whatsapp,
+                  "Bonjour, voici mon code de commande TolimooCard : " +
+                    order.code,
+                )}
+              >
+                <WhatsappLogoIcon size={24} />
+                Prévenir sur WhatsApp
+              </a>
+            )}
+          </>
+        )}
+        {order && (
+          <p className="text-small">
+            Conservez votre code de commande. Gardez ce lien privé.
           </p>
-          <b className="price">{amountText(order.amount)}</b>
-          <h2 aria-live="polite" className="text-section">
-            {statuses[order.status]}
-          </h2>
-          {order.reason && (
-            <p>
-              Motif du refus : {order.reason}. Envoyez une nouvelle référence.
-            </p>
-          )}
-          {order.status === "a_verifier" ? (
-            <p>
-              Nous vérifions votre paiement. Cette page se met à jour
-              automatiquement.
-            </p>
-          ) : order.status === "approuvee" ? (
-            <Downloads key={order.revision} order={order} token={token} />
-          ) : payment ? (
-            <PaymentForm token={token} payment={payment} refresh={refresh} />
-          ) : (
-            <p>Paiement indisponible.</p>
-          )}
-          {payment && (
-            <a
-              className="action neutral-action"
-              href={whatsapp(
-                payment.whatsapp,
-                "Bonjour, voici mon code de commande TolimooCard : " +
-                  order.code,
-              )}
-            >
-              Prévenir sur WhatsApp
-            </a>
-          )}
-        </>
-      )}
-    </main>
+        )}
+      </main>
+    </>
   );
 }
 export default function OrderPage() {

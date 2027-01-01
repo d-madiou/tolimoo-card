@@ -1,5 +1,5 @@
 import type { Template } from "./card";
-import { textSlots } from "./layout";
+import { textSlots, invitation } from "./layout";
 
 const ivoire: Omit<Template, "frame"> = {
   id: "ivoire",
@@ -50,9 +50,9 @@ const nuit: Omit<Template, "frame"> = {
     accent: "#d2dafa",
     style: "modern",
   }).map((slot) =>
-    slot.field === "separator"
+    "field" in slot && slot.field === "separator"
       ? { ...slot, y: 906 }
-      : slot.field === "groom"
+      : "field" in slot && slot.field === "groom"
         ? { ...slot, y: 970 }
         : slot,
   ),
@@ -97,8 +97,50 @@ const emeraude: Omit<Template, "frame"> = {
     strong: "#0b3d26",
   }),
 };
+const copperLayout = {
+  bride: { y: 1044, maxSize: 98, minSize: 36 },
+  separator: { y: 1126 },
+  groom: { y: 1208, maxSize: 98, minSize: 36 },
+  date: { y: 1340 },
+  time: { y: 1384 },
+  venue: { y: 1438 },
+  city: { y: 1498 },
+  families: { y: 1560 },
+  message: { y: 1640 },
+};
+const cuivre: Template = {
+  id: "cuivre",
+  name: "Cuivre",
+  background: "#f9eddf",
+  frame: "/frames/cuivre.webp",
+  photo: { x: 294, y: 208, width: 482, height: 568, shape: "oval" },
+  slots: [
+    ...invitation("#823517", 545, 870),
+    ...textSlots({
+      names: 1044,
+      details: 1340,
+      color: "#422915",
+      strong: "#713315",
+      accent: "#986328",
+    }).map((slot) => ({
+      ...slot,
+      x: 552,
+      maxWidth: Math.min(slot.maxWidth, 725),
+      ...("field" in slot ? copperLayout[slot.field] : {}),
+    })),
+  ],
+};
+const titleColors: Record<string, string> = {
+  ivoire: "#684726",
+  jade: "#ffedc4",
+  rose: "#79253e",
+  nuit: "#ffffff",
+  soleil: "#812908",
+  lagune: "#153566",
+  emeraude: "#fae8b7",
+};
 // Center the original artwork on the taller portrait canvas.
-export const weddings: Template[] = [
+const originals: Template[] = [
   ivoire,
   jade,
   rose,
@@ -110,5 +152,10 @@ export const weddings: Template[] = [
   ...t,
   frame: "/frames/" + t.id + ".webp",
   photo: { ...t.photo, y: t.photo.y + 240 },
-  slots: t.slots.map((slot) => ({ ...slot, y: slot.y + 240 })),
+  slots: [
+    ...invitation(titleColors[t.id]),
+    ...t.slots.map((slot) => ({ ...slot, y: slot.y + 240 })),
+  ],
 }));
+
+export const weddings: Template[] = [...originals, cuivre];

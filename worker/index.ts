@@ -142,6 +142,35 @@ app.post("/api/orders/:action", async (c) => {
   switch (c.req.param("action")) {
     case "status":
       return c.json({ order: view(row), payment: settings(c.env) });
+    case "edit": {
+      if (row.status !== "approuvee")
+        fail(403, "Attendez la confirmation du paiement.");
+      const design = weddings.find((item) => item.id === b.template);
+      if (!design || !Number.isSafeInteger(b.revision))
+        fail(400, "Modèle ou version incorrecte.");
+      if (b.revision !== row.revision)
+        fail(
+          409,
+          "Cette commande a changé. Rouvrez-la avant de modifier votre carte.",
+        );
+      const data = details(
+        b.details,
+        (b.details as Partial<Order["details"]> | null)?.date ===
+          view(row).details.date,
+      );
+      const saved = await c.env.DB.prepare(
+        `UPDATE orders SET details=?,template=?,revision=revision+1
+        WHERE nonce=? AND status='approuvee' AND revision=? RETURNING *`,
+      )
+        .bind(data, design.id, nonce, row.revision)
+        .first<Row>();
+      if (!saved)
+        fail(
+          409,
+          "Cette commande a changé. Rouvrez-la avant de modifier votre carte.",
+        );
+      return c.json(view(saved));
+    }
     case "hd": {
       if (row.status !== "approuvee" || b.template !== row.template)
         fail(403, "Accès refusé.");

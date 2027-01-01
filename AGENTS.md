@@ -103,5 +103,5 @@ It must look like a shipped app from a senior mobile team. These rules replace o
 ## Orders
 
 - Use D1 for order data, references, audit events and rate limits. Keep HD WebP files in ignored `private/hd/` and the private HD namespace. Never add photos to a request.
-- Render downloads locally after approval. Only the Worker can change order state or price. Only authenticated admins can change card text.
+- Render downloads locally after approval. Only the Worker can change order state or price. Authenticated admins can correct card text. After approval, the private order link also lets customers edit the card text, photo and template without paying again. Only serve HD for the currently saved template. Split customer details into two screens for names and timing, then venue and messages.
 - Keep private links, cookies, customer numbers and Worker secrets out of logs and Git. Use disposable values with `npm run test:orders`.

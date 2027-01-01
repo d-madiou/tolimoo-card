@@ -40,7 +40,7 @@ const questions = [
   ],
   [
     "Modifier une carte",
-    "Depuis l’aperçu, touchez Modifier pour changer vos informations ou votre photo.",
+    "Avant le paiement, touchez Modifier sous l’aperçu. Après confirmation, ouvrez votre commande et touchez Modifier ma carte pour changer le texte, le modèle ou la photo.",
   ],
   ["Vos photos", "Votre photo reste sur votre téléphone."],
   [
@@ -107,7 +107,10 @@ function PanelContent({ panel }: { panel: Panel }) {
     return (
       <>
         {lastDraft() ? (
-          <Link className="row" to={"/creer?modele=" + lastDraft()}>
+          <Link
+            className="action neutral-action mb-3 w-full"
+            to={"/creer?modele=" + lastDraft()}
+          >
             Reprendre ma carte
           </Link>
         ) : (
@@ -118,41 +121,46 @@ function PanelContent({ panel }: { panel: Panel }) {
           photos.
         </p>
         <Recovery />
-        <Link className="action primary-action mt-6 w-full" to="/creer">
+        <Link className="action neutral-action mt-3 w-full" to="/creer">
           Créer ma carte
         </Link>
       </>
     );
   if (panel === "payment")
     return (
-      <dl className="rows">
-        <div className="row">
-          <dt>Aperçu</dt>
-          <dd>Gratuit</dd>
-        </div>
-        <div className="row">
-          <dt>Carte HD</dt>
-          <dd className="price">{price}</dd>
-        </div>
-        <div className="row">
-          <dt>Mobile money</dt>
-          <dd>Orange Money ou MTN MoMo</dd>
-        </div>
-      </dl>
+      <>
+        <dl className="rows">
+          <div className="row">
+            <dt>Aperçu</dt>
+            <dd>Gratuit</dd>
+          </div>
+          <div className="row">
+            <dt>Carte HD</dt>
+            <dd className="price">{price}</dd>
+          </div>
+          <div className="row">
+            <dt>Mobile money</dt>
+            <dd>Orange Money ou MTN MoMo</dd>
+          </div>
+        </dl>
+        <Recovery />
+      </>
     );
   return (
-    <div className="rows">
-      {questions.map(([question, answer], i) => (
-        <details key={question} name="aide" open={i === 0}>
-          <summary className="row">
-            {question}
-            <CaretDownIcon size={24} />
-          </summary>
-          <p>{answer}</p>
-        </details>
-      ))}
+    <>
+      <div className="rows">
+        {questions.map(([question, answer], i) => (
+          <details key={question} name="aide" open={i === 0}>
+            <summary className="row">
+              {question}
+              <CaretDownIcon size={24} />
+            </summary>
+            <p>{answer}</p>
+          </details>
+        ))}
+      </div>
       <Recovery />
-    </div>
+    </>
   );
 }
 
