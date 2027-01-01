@@ -9,6 +9,19 @@ export default defineConfig(({ mode }) => {
   const url = loadEnv(mode, ".", "VITE_").VITE_SITE_URL;
   const origin = url ? new URL(url).origin : "";
   return {
+    server: {
+      fs: {
+        deny: [
+          ".env",
+          ".env.*",
+          "*.{crt,pem}",
+          "**/.git/**",
+          "**/private/**",
+          "**/.dev.vars*",
+          "**/.wrangler/**",
+        ],
+      },
+    },
     define: {
       "import.meta.env.HAS_WELCOME": JSON.stringify(
         existsSync("public/welcome.webp"),

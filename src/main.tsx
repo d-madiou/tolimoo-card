@@ -7,6 +7,8 @@ import { CreateSkeleton } from "./components/Skeletons";
 import "./index.css";
 export const Create = lazy(() => import("./pages/Create"));
 
+const OrderPage = lazy(() => import("./pages/Order"));
+const Admin = lazy(() => import("./pages/Admin"));
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
@@ -18,6 +20,22 @@ createRoot(document.getElementById("root")!).render(
             element={
               <Suspense fallback={<CreateSkeleton />}>
                 <Create />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/commande/:token"
+            element={
+              <Suspense fallback={<CreateSkeleton />}>
+                <OrderPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <Suspense fallback={<CreateSkeleton />}>
+                <Admin />
               </Suspense>
             }
           />

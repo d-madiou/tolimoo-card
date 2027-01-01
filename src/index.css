@@ -139,7 +139,7 @@
     @apply relative block aspect-3/4 w-full bg-neutral shadow-card;
   }
   .card-image img {
-    @apply absolute inset-0 size-full;
+    @apply absolute inset-0 size-full object-cover;
   }
   .card-image[data-loading]::before,
   .card-image[data-loading]::after {

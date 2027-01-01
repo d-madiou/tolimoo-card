@@ -1,1 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><g fill="#fff" fill-opacity=".1"><path d="M10 54C10 30 26 14 50 10 50 34 34 50 10 54Z"/><path d="M58 92c0-18 12-30 30-33 0 18-12 30-30 33Z"/><path d="M62 8c14 0 24 9 26 24C74 32 64 23 62 8Z"/><path d="M8 66c14 0 24 9 26 24C20 90 10 81 8 66Z"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="180" viewBox="0 0 240 180" fill="none" stroke="#fff" stroke-opacity=".21">
+ <g id="stem">
+  <path d="M82 208Q1 104 110 -16 M43 156Q72 92 7 38Q-16 104 43 156 M50 116Q83 63 166 57Q141 117 50 116 M55 87Q27 38 47 -16Q79 22 55 87 M68 54Q120 1 180 10Q136 62 68 54 M46 169Q101 123 169 136Q116 183 46 169"/>
+  <path d="M44 151Q34 92 7 38M56 113L166 57M54 86L47 -16M72 53L180 10M51 168L169 136"/>
+ </g>
+ <use href="#stem" transform="translate(270 180) rotate(180)"/>
+</svg>

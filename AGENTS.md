@@ -84,7 +84,7 @@ It must look like a shipped app from a senior mobile team. These rules replace o
 - Titles name the content directly. No small label above them and no subtitle that repeats them.
 - Write short, natural French. Remove sentences that only sound like marketing.
 - Keep previews small and sharp with WebP and lazy load below the first screen. Optimize for slow connections and low-cost Android phones. Test at 360px first. Give desktop its own comfortable width with tabs at the top.
-- Keep the price and contact in `src/config.ts`. Use tabular numbers with non-breaking spaces as in 5 000 GNF. Only offer WhatsApp contact when a real number is configured. No fabricated users, avatars, popularity, ratings, counts or reviews. No notification or profile controls. Every visible action must work.
+- Read the price from `src/config.ts` on the Worker. Keep contact and payment settings in the Worker secret `PAYMENT_CONFIG`. Use tabular numbers with non-breaking spaces as in 5 000 GNF. Only offer WhatsApp contact when a real number is configured. No fabricated users, avatars, popularity, ratings, counts or reviews. No notification or profile controls. Every visible action must work.
 
 ## Screens and navigation
 
@@ -93,9 +93,15 @@ It must look like a shipped app from a senior mobile team. These rules replace o
 - Show a deep blue splash with the animated logo on every page load, for about two seconds. It is inline in `index.html`.
 - Show Welcome on the first visit to the root only. Skip deep links. Use `public/welcome.webp` fading to deep blue, with three upright card renders as fallback. Use “Votre carte de mariage, prête en 2 minutes.”, one supporting line and “Commencer”.
 - Accueil includes a header with logo, greeting, share, Mes cartes and help buttons, a title, the price line and search, then swipeable event chips, then an auto-scrolling carousel of three short banners with position dots (featured design with price, free preview, steps). Auto-scroll stops once the user interacts and respects reduced motion. Only Mariage is available. Mark Baptême, Anniversaire and Fiançailles “Bientôt”. Show four shortcuts per row, and “Nouveaux modèles” with “Voir tout”. On-device photos are explained in Aide. Show “Reprendre ma carte” only with a saved draft.
-- Every card is 3:4 (1080 × 1440 units) so social networks show it uncropped.
+- Every card uses a 1080 × 1920 base, 540 × 960 public WebP renders, and private 2160 × 3840 frames in KV. Preserve the existing thumbnail crop on Accueil.
 - Use different temporary wedding templates with licensed or fictional sample imagery. The shared list in `src/templates/weddings.ts` drives Accueil and template selection.
 - In the approved next phase, give Accueil, Modèles, Créer, Mes cartes and Aide distinct URLs, back navigation and independent scroll restoration. Fix tabs at the bottom on mobile with a raised central Créer action and clear active states. Creation steps have no tabs and keep their main action fixed at the bottom.
 - Modèles will have search, style and color filters in a bottom sheet, a two-column grid with names and prices, and a larger preview with “Utiliser ce modèle”.
 - Mes cartes will store drafts only on this device without an account. Provide Modifier, Supprimer and an empty state with “Créer ma carte”. Explain that clearing browser data deletes drafts.
 - Aide will explain the steps and payment, answer common questions and offer configured WhatsApp contact.
+
+## Orders
+
+- Use D1 for order data, references, audit events and rate limits. Keep HD WebP files in ignored `private/hd/` and the private HD namespace. Never add photos to a request.
+- Render downloads locally after approval. Only the Worker can change order state or price. Only authenticated admins can change card text.
+- Keep private links, cookies, customer numbers and Worker secrets out of logs and Git. Use disposable values with `npm run test:orders`.

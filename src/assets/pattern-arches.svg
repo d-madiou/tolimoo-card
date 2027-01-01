@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="180" fill="none" stroke="#fff" stroke-opacity=".18">
+ <g transform="translate(145 144) rotate(16)">
+  <path id="arch" d="M-128 140V0a128 128 0 1 1 256 0v140"/>
+  <use href="#arch" transform="scale(.9)"/>
+  <use href="#arch" transform="scale(.8)"/>
+  <use href="#arch" transform="scale(.7)"/>
+  <use href="#arch" transform="scale(.6)"/>
+ </g>
+</svg>

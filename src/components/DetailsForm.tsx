@@ -12,10 +12,12 @@ export function DetailsForm({
   data,
   update,
   next,
+  admin = false,
 }: {
   data: Details;
   update: (data: Details) => void;
   next: () => void;
+  admin?: boolean;
 }) {
   const [touched, setTouched] = useState<
     Partial<Record<keyof Details, boolean>>
@@ -29,7 +31,7 @@ export function DetailsForm({
         e.preventDefault();
         setSubmitted(true);
         const invalid = fields.find((field) =>
-          validate(field, data[field.key]),
+          validate(field, data[field.key], admin),
         );
         if (invalid) document.getElementById(invalid.key)?.focus();
         else next();
@@ -37,7 +39,8 @@ export function DetailsForm({
     >
       {fields.map((field) => {
         const { key, label, limit, optional, type } = field;
-        const error = (submitted || touched[key]) && validate(field, data[key]);
+        const error =
+          (submitted || touched[key]) && validate(field, data[key], admin);
         const props = {
           id: key,
           name: key,
@@ -66,7 +69,7 @@ export function DetailsForm({
                 <input
                   {...props}
                   type={type ?? "text"}
-                  min={type === "date" ? today() : undefined}
+                  min={type === "date" && !admin ? today() : undefined}
                 />
               )}
               {error && (
@@ -85,7 +88,7 @@ export function DetailsForm({
       })}
       <div className="step-action col-span-2">
         <button type="submit" className="action primary-action w-full">
-          Voir mon aperçu
+          {admin ? "Enregistrer la correction" : "Voir mon aperçu"}
         </button>
       </div>
     </form>

@@ -2,7 +2,6 @@ import { Children, useEffect, useRef, useState, type ReactNode } from "react";
 
 const interval = 5000;
 
-// Advances on its own until the user touches, scrolls or focuses it.
 export function Carousel({
   label,
   paused,
@@ -18,52 +17,85 @@ export function Carousel({
   const slides = Children.toArray(children);
   const stop = () => setTouched(true);
 
-  function offset(index: number) {
-    const row = track.current!;
-    const first = row.children[0] as HTMLElement;
-    return (row.children[index] as HTMLElement).offsetLeft - first.offsetLeft;
+  function go(index: number) {
+    const row = track.current;
+    const target = row?.children[index];
+    if (!row || !target) return;
+    const item = target.getBoundingClientRect();
+    const bounds = row.getBoundingClientRect();
+    // Center interior slides. Native scroll limits align the ends to the page margin.
+    row.scrollTo({
+      left:
+        row.scrollLeft +
+        item.left +
+        item.width / 2 -
+        bounds.left -
+        bounds.width / 2,
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
   }
-  function sync() {
-    const row = track.current!;
-    const atEnd = row.scrollLeft >= row.scrollWidth - row.clientWidth - 2;
-    const step = offset(1);
-    setActive(
-      atEnd
-        ? slides.length - 1
-        : Math.min(slides.length - 1, Math.round(row.scrollLeft / step)),
-    );
-  }
-
   useEffect(() => {
-    if (touched || paused) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const row = track.current!;
+    function sync() {
+      const mid = row.scrollLeft + row.clientWidth / 2;
+      const distances = Array.from(row.children, (slide) =>
+        Math.abs(
+          (slide as HTMLElement).offsetLeft + slide.clientWidth / 2 - mid,
+        ),
+      );
+      setActive(distances.indexOf(Math.min(...distances)));
+    }
+    const observer = new ResizeObserver(sync);
+    sync();
+    observer.observe(row);
+    row.addEventListener("scroll", sync, { passive: true });
+    return () => {
+      observer.disconnect();
+      row.removeEventListener("scroll", sync);
+    };
+  }, []);
+  useEffect(() => {
+    if (touched || paused || slides.length < 2) return;
+    const row = track.current!;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const timer = setTimeout(() => {
-      const row = track.current!;
-      // Nothing to advance on wide screens, where every slide is visible.
-      if (row.scrollWidth <= row.clientWidth) return;
-      row.scrollTo({
-        left: offset((active + 1) % slides.length),
-        behavior: "smooth",
-      });
+      if (
+        !document.hidden &&
+        !reduced.matches &&
+        row.scrollWidth > row.clientWidth
+      )
+        go((active + 1) % slides.length);
     }, interval);
     return () => clearTimeout(timer);
   }, [active, touched, paused, slides.length]);
 
   return (
-    <section aria-label={label}>
-      <div
-        ref={track}
-        className="promos rail"
-        onScroll={sync}
-        onPointerDown={stop}
-        onWheel={stop}
-        onFocus={stop}
-      >
+    <section
+      aria-label={label}
+      aria-roledescription="carrousel"
+      onPointerDown={stop}
+      onWheel={stop}
+      onKeyDown={stop}
+      onFocus={stop}
+      onMouseEnter={stop}
+    >
+      <div ref={track} className="promos rail">
         {slides}
       </div>
-      <div className="dots" aria-hidden="true">
+      <div className="dots">
         {slides.map((_, i) => (
-          <span key={i} data-active={i === active || undefined} />
+          <button
+            key={i}
+            className="press"
+            aria-label={`Afficher la bannière ${i + 1} sur ${slides.length}`}
+            aria-current={i === active ? "true" : undefined}
+            onClick={() => {
+              stop();
+              go(i);
+            }}
+          />
         ))}
       </div>
     </section>

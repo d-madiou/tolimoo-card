@@ -1,16 +1,14 @@
+import { ShortcutIcon } from "../components/ShortcutIcon";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import {
   CaretDownIcon,
-  CaretRightIcon,
   CardsThreeIcon,
   EnvelopeOpenIcon,
   HouseIcon,
   MagnifyingGlassIcon,
-  PencilSimpleIcon,
   PlusIcon,
   QuestionIcon,
-  WalletIcon,
   XIcon,
 } from "@phosphor-icons/react";
 import { BottomSheet } from "../components/BottomSheet";
@@ -18,7 +16,9 @@ import { Carousel } from "../components/Carousel";
 import { CardImage } from "../components/CardImage";
 import { InstallBanner } from "../components/InstallBanner";
 import { ShareButton } from "../components/ShareButton";
-import { contact, price } from "../config";
+import { Recovery } from "../components/Recovery";
+import { lastDraft } from "../lib/drafts";
+import { price } from "../config";
 import { weddings } from "../templates/weddings";
 import "./home.css";
 
@@ -45,7 +45,7 @@ const questions = [
   ["Vos photos", "Votre photo reste sur votre téléphone."],
   [
     "Payer",
-    "L’aperçu est gratuit. Le paiement par mobile money et la carte HD arrivent bientôt.",
+    "Depuis l’aperçu, commandez votre carte, puis payez par Orange Money ou MTN MoMo. Envoyez la référence et attendez la confirmation.",
   ],
 ];
 const panels = {
@@ -106,7 +106,18 @@ function PanelContent({ panel }: { panel: Panel }) {
   if (panel === "cards")
     return (
       <>
-        <p>Aucune carte enregistrée sur ce téléphone.</p>
+        {lastDraft() ? (
+          <Link className="row" to={"/creer?modele=" + lastDraft()}>
+            Reprendre ma carte
+          </Link>
+        ) : (
+          <p>Aucune carte enregistrée sur ce téléphone.</p>
+        )}
+        <p>
+          Effacer les données du navigateur supprime votre brouillon et vos
+          photos.
+        </p>
+        <Recovery />
         <Link className="action primary-action mt-6 w-full" to="/creer">
           Créer ma carte
         </Link>
@@ -125,7 +136,7 @@ function PanelContent({ panel }: { panel: Panel }) {
         </div>
         <div className="row">
           <dt>Mobile money</dt>
-          <dd>Bientôt</dd>
+          <dd>Orange Money ou MTN MoMo</dd>
         </div>
       </dl>
     );
@@ -140,12 +151,7 @@ function PanelContent({ panel }: { panel: Panel }) {
           <p>{answer}</p>
         </details>
       ))}
-      {contact && (
-        <a className="row" href={contact}>
-          Écrire sur WhatsApp
-          <CaretRightIcon size={24} />
-        </a>
-      )}
+      <Recovery />
     </div>
   );
 }
@@ -159,14 +165,14 @@ function Dashboard() {
   const input = useRef<HTMLInputElement>(null);
   const searching = !!normalize(query);
   const onDesigns = expanded && !searching;
-  const [ivoire, , , nuit, , lagune] = weddings;
+  const [, , rose, nuit, , lagune, emeraude] = weddings;
   const matches = searching
     ? weddings.filter((t) =>
         normalize(t.name + " mariage").includes(normalize(query)),
       )
     : expanded
       ? weddings
-      : weddings.slice(1).reverse();
+      : weddings.filter((item) => item.id !== emeraude.id).reverse();
   function open(value: Panel) {
     setPanel(value);
     setSheetOpen(true);
@@ -259,61 +265,64 @@ function Dashboard() {
                 ))}
               </ul>
               <Carousel label="À la une" paused={sheetOpen}>
-                <Link className="promo promo-green" to={createUrl(ivoire)}>
+                <Link className="promo promo-green" to={createUrl(emeraude)}>
                   <span className="promo-copy">
-                    <strong>Carte Ivoire</strong>
+                    <strong>{emeraude.name}</strong>
                     <span className="price">{price}</span>
                     <span className="promo-action">Créer</span>
                   </span>
-                  <CardImage item={ivoire} />
+                  <CardImage item={emeraude} />
                 </Link>
                 <Link className="promo promo-blue" to={createUrl(lagune)}>
                   <span className="promo-copy">
                     <strong>Aperçu gratuit</strong>
-                    <span>Avant de payer</span>
+                    <span>Avec votre photo</span>
                     <span className="promo-action">Essayer</span>
                   </span>
-                  <CardImage item={lagune} />
+                  <span aria-hidden="true">
+                    <CardImage item={rose} lazy />
+                  </span>
+                  <CardImage item={lagune} lazy />
                 </Link>
                 <button
                   className="promo promo-orange"
                   onClick={() => open("help")}
                 >
                   <span className="promo-copy">
-                    <strong>Trois étapes</strong>
-                    <span>Photo, infos, aperçu</span>
-                    <span className="promo-action">Voir</span>
+                    <strong>En 3 étapes</strong>
+                    <span>De la photo à la carte</span>
+                    <span className="promo-action">Voir le guide</span>
                   </span>
-                  <CardImage item={nuit} />
+                  <CardImage item={nuit} lazy />
                 </button>
               </Carousel>
               <div className="shortcuts">
                 <Link className="press" to="/creer">
-                  <span className="shortcut-icon">
-                    <PencilSimpleIcon size={32} weight="fill" />
-                  </span>
+                  <ShortcutIcon name="create" />
                   Créer
                 </Link>
                 <button className="press" onClick={showAll}>
-                  <span className="shortcut-icon">
-                    <CardsThreeIcon size={32} weight="fill" />
-                  </span>
+                  <ShortcutIcon name="templates" />
                   Modèles
                 </button>
                 <button className="press" onClick={() => open("cards")}>
-                  <span className="shortcut-icon">
-                    <EnvelopeOpenIcon size={32} weight="fill" />
-                  </span>
+                  <ShortcutIcon name="cards" />
                   Mes&nbsp;cartes
                 </button>
                 <button className="press" onClick={() => open("payment")}>
-                  <span className="shortcut-icon">
-                    <WalletIcon size={32} weight="fill" />
-                  </span>
+                  <ShortcutIcon name="pay" />
                   Payer
                 </button>
               </div>
             </>
+          )}
+          {lastDraft() && !searching && (
+            <Link
+              className="action neutral-action w-full"
+              to={"/creer?modele=" + lastDraft()}
+            >
+              Reprendre ma carte
+            </Link>
           )}
           <section ref={results} className="results">
             <div className="flex items-center justify-between">
