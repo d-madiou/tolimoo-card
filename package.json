@@ -13,7 +13,7 @@
     "test:orders": "node tests/local.mjs",
     "format": "prettier --write .",
     "typecheck": "tsc --noEmit && tsc --noEmit -p worker",
-    "deploy": "npm run build && wrangler deploy"
+    "deploy": "npm run build && cf deploy --prebuilt"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^6.0.2",

@@ -41,7 +41,7 @@ npx wrangler dev --local --log-level error
 - `npm run format` applies Prettier.
 - `npm run build` checks types and builds the client and Worker into `.cloudflare/output/`.
 - `npm run preview` serves the latest build locally.
-- `npx wrangler deploy --dry-run` checks the deployment without publishing. Build first.
+- `npx cf deploy --prebuilt --dry-run` checks the deployment without publishing. Build first.
 - `npm run deploy` builds and publishes to Cloudflare. Only run with explicit approval.
 
 Cloudflare serves the React app with SPA fallback for direct navigation.
@@ -133,13 +133,13 @@ Cloudflare builds and publishes the site from GitHub. The Worker is named
    import the GitHub repository.
 3. Use these settings.
 
-   | Setting           | Value                 |
-   | ----------------- | --------------------- |
-   | Worker name       | `tolimoocard`         |
-   | Production branch | `main`                |
-   | Build command     | `npm run build`       |
-   | Deploy command    | `npx wrangler deploy` |
-   | Root directory    | `/`                   |
+   | Setting           | Value                      |
+   | ----------------- | -------------------------- |
+   | Worker name       | `tolimoocard`              |
+   | Production branch | `main`                     |
+   | Build command     | `npm run build`            |
+   | Deploy command    | `npx cf deploy --prebuilt` |
+   | Root directory    | `/`                        |
 
 4. Add a **build** variable `VITE_SITE_URL` with the public HTTPS address, for
    example `https://tolimoocard.<account>.workers.dev`. Social previews need it.
