@@ -1,1 +1,79 @@
 @import "tailwindcss";
+
+@font-face {
+  font-family: "Geist Variable";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("@fontsource-variable/geist/files/geist-latin-wght-normal.woff2")
+    format("woff2");
+}
+
+@theme static {
+  --color-primary: #1f06ac;
+  --color-primary-dark: #170480;
+  --color-accent: #ff6800;
+  --color-ink: #14102b;
+  --color-muted: #6b6780;
+  --color-background: #fff9f4;
+  --color-surface: #ffffff;
+  --color-primary-soft: #efedfb;
+  --color-success: #15803d;
+  --color-error: #c81e1e;
+
+  --font-sans: "Geist Variable", Inter, system-ui, sans-serif;
+
+  --text-hero: 2.25rem;
+  --text-hero--line-height: 1.1;
+  --text-hero--font-weight: 700;
+  --text-hero--letter-spacing: -0.03em;
+
+  --text-page: 1.75rem;
+  --text-page--line-height: 1.2;
+  --text-page--font-weight: 600;
+  --text-page--letter-spacing: -0.02em;
+
+  --text-section: 1.25rem;
+  --text-section--line-height: 1.3;
+  --text-section--font-weight: 600;
+  --text-section--letter-spacing: -0.01em;
+
+  --text-body: 1rem;
+  --text-body--line-height: 1.5;
+  --text-body--font-weight: 400;
+
+  --text-button: 1rem;
+  --text-button--line-height: 1.2;
+  --text-button--font-weight: 600;
+
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.4;
+  --text-small--font-weight: 400;
+}
+
+@layer base {
+  @media (width >= theme(--breakpoint-md)) {
+    :root {
+      --text-hero: 3.5rem;
+      --text-page: 2.25rem;
+    }
+  }
+
+  body {
+    @apply bg-background font-sans text-body text-ink;
+  }
+
+  input,
+  select,
+  textarea {
+    @apply bg-surface text-body text-ink;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-4 outline-primary;
+  }
+}
+
+@utility price {
+  @apply tabular-nums whitespace-nowrap;
+}

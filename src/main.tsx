@@ -8,7 +8,7 @@ import "./index.css";
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
-      <div className="flex min-h-dvh flex-col bg-[#fffaf5] px-5 text-center text-[#471c31]">
+      <div className="flex min-h-dvh flex-col px-5 text-center">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/creer" element={<Create />} />
