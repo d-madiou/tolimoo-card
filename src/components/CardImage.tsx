@@ -15,7 +15,7 @@ export function CardImage({
         src={`/${item.id}.webp`}
         alt={`Carte de mariage ${item.name}`}
         width="360"
-        height="640"
+        height="480"
         loading={lazy ? "lazy" : "eager"}
         onLoad={() => setLoading(false)}
         onError={() => setLoading(false)}

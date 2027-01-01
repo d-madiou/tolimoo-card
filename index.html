@@ -39,8 +39,148 @@
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Logo de TolimooCard" />
+    <style>
+      /* Inline so it shows before any other file has loaded. */
+      #splash {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: grid;
+        place-items: center;
+        background: #12036b;
+        transition: opacity 400ms ease-out;
+        /* Never traps the user if the app fails to start. */
+        animation: splash-timeout 0s 10s forwards;
+      }
+      #splash.done {
+        opacity: 0;
+        pointer-events: none;
+      }
+      .splash-logo {
+        width: 176px;
+        height: auto;
+        overflow: visible;
+        transition: transform 400ms ease-in;
+      }
+      #splash.done .splash-logo {
+        transform: scale(1.12);
+      }
+      /* The badge pops in at the center, then slides left to reveal the name.
+         Distances are in logo units. */
+      .splash-badge,
+      .splash-letter {
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      .splash-badge {
+        animation:
+          splash-pop 550ms cubic-bezier(0.3, 1.5, 0.5, 1) both,
+          splash-slide 550ms cubic-bezier(0.6, 0, 0.2, 1) 700ms both;
+      }
+      .splash-letter {
+        animation: splash-letter 450ms cubic-bezier(0.2, 1.2, 0.4, 1) both;
+      }
+      .splash-letter:nth-child(1) {
+        animation-delay: 900ms;
+      }
+      .splash-letter:nth-child(2) {
+        animation-delay: 990ms;
+      }
+      .splash-letter:nth-child(3) {
+        animation-delay: 1080ms;
+      }
+      .splash-letter:nth-child(4) {
+        animation-delay: 1170ms;
+      }
+      @keyframes splash-pop {
+        from {
+          opacity: 0;
+          scale: 0.3;
+        }
+      }
+      @keyframes splash-slide {
+        from {
+          transform: translateX(868px);
+        }
+      }
+      @keyframes splash-letter {
+        from {
+          opacity: 0;
+          transform: translate(-160px, 120px) scale(0.6);
+        }
+      }
+      @keyframes splash-timeout {
+        to {
+          visibility: hidden;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #splash,
+        .splash-logo {
+          transition: none;
+        }
+        .splash-badge,
+        .splash-letter {
+          animation: none;
+        }
+      }
+    </style>
   </head>
   <body>
+    <div id="splash" aria-hidden="true">
+      <svg
+        class="splash-logo"
+        xmlns="http://www.w3.org/2000/svg"
+        width="2796"
+        height="1060"
+        viewBox="0 0 2796 1060"
+        role="img"
+        aria-label="TolimooCard"
+      >
+        <title>TolimooCard</title>
+        <g transform="translate(30 30) scale(1)">
+          <g class="splash-letter">
+            <path
+              d="M512.132 297.868 A300 300 0 1 0 512.132 722.132 L416.673 626.673 A165 165 0 1 1 416.673 393.327 Z"
+              fill="#FF6800"
+              fill-rule="evenodd"
+              transform="translate(1035 0)"
+            />
+          </g>
+          <g class="splash-letter">
+            <path
+              d="M225 365 A225 225 0 0 0 0 590 A225 225 0 0 0 225 815 Q289 815 330 772 V800 H450 V590 A225 225 0 0 0 225 365 Z M225 493 A97 97 0 1 1 225 687 A97 97 0 1 1 225 493 Z"
+              fill="#FF6800"
+              fill-rule="evenodd"
+              transform="translate(1549 0)"
+            />
+          </g>
+          <g class="splash-letter">
+            <path
+              d="M0 800 V542 Q0 370 172 370 H235 V487 H179 Q125 487 125 541 V800 Z"
+              fill="#FF6800"
+              fill-rule="evenodd"
+              transform="translate(2049 0)"
+            />
+          </g>
+          <g class="splash-letter">
+            <path
+              d="M450 214 H319 V386 A225 225 0 1 0 450 590 Z M225 493 A97 97 0 1 1 225 687 A97 97 0 1 1 225 493 Z"
+              fill="#FF6800"
+              fill-rule="evenodd"
+              transform="translate(2286 0)"
+            />
+          </g>
+          <g class="splash-badge">
+            <path
+              d="M500 0 A500 500 0 1 1 500 1000 A500 500 0 1 1 500 0 Z M225 245 H775 Q780 245 780 250 V395 Q780 400 775 400 H595 Q590 400 590 405 V815 Q590 820 585 820 H415 Q410 820 410 815 V405 Q410 400 405 400 H225 Q220 400 220 395 V250 Q220 245 225 245 Z"
+              fill="#FFFFFF"
+              fill-rule="evenodd"
+            />
+          </g>
+        </g>
+      </svg>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

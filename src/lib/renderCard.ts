@@ -1,5 +1,11 @@
 import { formatDate, formatTime } from "./details";
-import type { Details, Slot, Template } from "../templates/card";
+import {
+  card,
+  type Details,
+  type Slot,
+  type Template,
+} from "../templates/card";
+import { spread } from "../templates/layout";
 import { drawPhoto, type Position } from "./photo";
 
 type LoadedTemplate = Template & { image: HTMLImageElement };
@@ -102,7 +108,7 @@ function drawSlot(ctx: CanvasRenderingContext2D, slot: Slot, text: string) {
 
 function watermark(ctx: CanvasRenderingContext2D) {
   ctx.save();
-  ctx.translate(540, 960);
+  ctx.translate(card.width / 2, card.height / 2);
   ctx.rotate(-Math.PI / 6);
   ctx.font = watermarkFont;
   ctx.textAlign = "center";
@@ -133,19 +139,18 @@ export function renderCard(
   canvas.width = size.width;
   canvas.height = size.height;
   const ctx = canvas.getContext("2d")!;
-  ctx.scale(size.width / 1080, size.height / 1920);
+  ctx.scale(size.width / card.width, size.height / card.height);
   ctx.fillStyle = template.background;
-  ctx.fillRect(0, 0, 1080, 1920);
+  ctx.fillRect(0, 0, card.width, card.height);
   drawPhoto(ctx, photo, template.photo, position);
-  ctx.drawImage(template.image, 0, 0, 1080, 1920);
+  ctx.drawImage(template.image, 0, 0, card.width, card.height);
   const fields = {
     ...data,
     separator: "&",
     date: formatDate(data.date),
     time: formatTime(data.time),
   };
-  const slots = template.layout?.(template.slots, data) ?? template.slots;
-  for (const slot of slots) {
+  for (const slot of spread(template.slots, data)) {
     const value = fields[slot.field].trim().replace(/\s+/g, " ");
     if (value) drawSlot(ctx, slot, value);
   }

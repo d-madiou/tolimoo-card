@@ -6,3 +6,5 @@ dist/
 *.tsbuildinfo
 .DS_Store
 .cloudflare/
+# Clean HD artwork, never published
+/private/

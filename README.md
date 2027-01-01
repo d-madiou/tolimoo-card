@@ -16,7 +16,7 @@ npm run dev
 Open the local URL printed by Vite. No Cloudflare login or secrets are needed.
 Follow **Créer ma carte**, select a JPEG, PNG or WebP image, adjust the
 crop and enter the wedding details. The Ivoire preview is a watermarked
-540 × 960 canvas. Photo and form state stay in memory while moving between
+540 × 720 canvas. Photo and form state stay in memory while moving between
 steps. Reloading the page clears the draft. A GET request to `/api/health` should return
 `{"status":"ok"}`.
 
@@ -47,5 +47,6 @@ Welcome appears on the first visit to the root. Clear the
 couple photo at `public/welcome.webp` and restart Vite or rebuild to use it.
 
 Register supported designs in `src/templates/weddings.ts`. Each entry uses
-a watermarked WebP preview at `public/<id>.webp`. The generator selects
+a watermarked WebP preview at `public/<id>.webp`. Every card is
+3:4, drawn in units of 1080 × 1440. The generator selects
 the matching template from the `modele` query parameter.

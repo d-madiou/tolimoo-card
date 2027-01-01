@@ -10,7 +10,7 @@ import { PhotoEditor } from "../components/PhotoEditor";
 import { DetailsForm } from "../components/DetailsForm";
 import { initialPosition, type Position } from "../lib/photo";
 import { prepareTemplate, renderCard } from "../lib/renderCard";
-import type { Details, Template } from "../templates/card";
+import { card, type Details, type Template } from "../templates/card";
 import { weddings } from "../templates/weddings";
 
 const titles = ["Votre photo", "Vos informations", "Votre aperçu"];
@@ -50,7 +50,7 @@ function Preview({
           data,
           photo,
           position,
-          { width: 540, height: 960 },
+          { width: card.width / 2, height: card.height / 2 },
           true,
         );
         target.current.getContext("2d")!.drawImage(canvas, 0, 0);
@@ -78,8 +78,8 @@ function Preview({
       <canvas
         hidden={status !== "ready"}
         ref={target}
-        width="540"
-        height="960"
+        width={card.width / 2}
+        height={card.height / 2}
         className="w-full shadow-card"
         role="img"
         aria-label={`Aperçu du modèle ${design.name} pour ${data.bride} et ${data.groom}`}

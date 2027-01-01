@@ -13,6 +13,8 @@
   --color-primary: #1f06ac;
   --color-deep: #12036b;
   --color-accent: #ff6800;
+  /* Banner background only, with white text. */
+  --color-green: #0b5b3b;
   --color-ink: #14102b;
   --color-surface: #ffffff;
   --color-neutral: #ededf0;
@@ -134,7 +136,7 @@
 
   /* A real card keeps its square corners. Its skeleton has the same outline. */
   .card-image {
-    @apply relative block aspect-9/16 w-full bg-neutral shadow-card;
+    @apply relative block aspect-3/4 w-full bg-neutral shadow-card;
   }
   .card-image img {
     @apply absolute inset-0 size-full;

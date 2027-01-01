@@ -14,7 +14,9 @@ import {
   XIcon,
 } from "@phosphor-icons/react";
 import { BottomSheet } from "../components/BottomSheet";
+import { Carousel } from "../components/Carousel";
 import { CardImage } from "../components/CardImage";
+import { ShareButton } from "../components/ShareButton";
 import { contact, price } from "../config";
 import { weddings } from "../templates/weddings";
 import "./home.css";
@@ -39,6 +41,7 @@ const questions = [
     "Modifier une carte",
     "Depuis l’aperçu, touchez Modifier pour changer vos informations ou votre photo.",
   ],
+  ["Vos photos", "Votre photo reste sur votre téléphone."],
   [
     "Payer",
     "L’aperçu est gratuit. Le paiement par mobile money et la carte HD arrivent bientôt.",
@@ -54,6 +57,11 @@ type Design = (typeof weddings)[number];
 const createUrl = (item: Design) => "/creer?modele=" + item.id;
 const normalize = (text: string) =>
   text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+
+function greeting() {
+  const hour = new Date().getHours();
+  return hour >= 18 || hour < 5 ? "Bonsoir" : "Bonjour";
+}
 
 function Welcome({ start }: { start: () => void }) {
   const [photo, setPhoto] = useState(Boolean(import.meta.env.HAS_WELCOME));
@@ -150,14 +158,14 @@ function Dashboard() {
   const input = useRef<HTMLInputElement>(null);
   const searching = !!normalize(query);
   const onDesigns = expanded && !searching;
-  const featured = weddings[0];
+  const [ivoire, , , nuit, , lagune] = weddings;
   const matches = searching
     ? weddings.filter((t) =>
         normalize(t.name + " mariage").includes(normalize(query)),
       )
     : expanded
       ? weddings
-      : weddings.slice(1);
+      : weddings.slice(1).reverse();
   function open(value: Panel) {
     setPanel(value);
     setSheetOpen(true);
@@ -183,6 +191,15 @@ function Dashboard() {
       <header className="app-head">
         <div className="head-top">
           <img width="80" height="30" src="/logo-dark.svg" alt="TolimooCard" />
+          <p className="greeting">{greeting()}</p>
+          <ShareButton />
+          <button
+            className="icon-button"
+            aria-label="Mes cartes"
+            onClick={() => open("cards")}
+          >
+            <EnvelopeOpenIcon size={24} />
+          </button>
           <button
             className="icon-button"
             aria-label="Aide"
@@ -191,7 +208,10 @@ function Dashboard() {
             <QuestionIcon size={24} />
           </button>
         </div>
-        <h1>Votre carte de mariage</h1>
+        <div className="head-title">
+          <h1>Votre carte de mariage</h1>
+          <p>Aperçu gratuit, carte HD à {price}</p>
+        </div>
         <form
           className="lookup"
           role="search"
@@ -237,33 +257,60 @@ function Dashboard() {
                   </li>
                 ))}
               </ul>
-              <div className="highlights">
-                <Link className="feature press" to={createUrl(featured)}>
-                  <div>
-                    <h2>{featured.name}</h2>
-                    <p className="price">{price}</p>
-                    <span className="action primary-action">Créer</span>
-                  </div>
-                  <CardImage item={featured} />
+              <Carousel label="À la une" paused={sheetOpen}>
+                <Link className="promo promo-green" to={createUrl(ivoire)}>
+                  <span className="promo-copy">
+                    <strong>Carte Ivoire</strong>
+                    <span className="price">{price}</span>
+                    <span className="promo-action">Créer</span>
+                  </span>
+                  <CardImage item={ivoire} />
                 </Link>
-                <div className="shortcuts">
-                  <Link className="press" to="/creer">
+                <Link className="promo promo-blue" to={createUrl(lagune)}>
+                  <span className="promo-copy">
+                    <strong>Aperçu gratuit</strong>
+                    <span>Avant de payer</span>
+                    <span className="promo-action">Essayer</span>
+                  </span>
+                  <CardImage item={lagune} />
+                </Link>
+                <button
+                  className="promo promo-orange"
+                  onClick={() => open("help")}
+                >
+                  <span className="promo-copy">
+                    <strong>Trois étapes</strong>
+                    <span>Photo, infos, aperçu</span>
+                    <span className="promo-action">Voir</span>
+                  </span>
+                  <CardImage item={nuit} />
+                </button>
+              </Carousel>
+              <div className="shortcuts">
+                <Link className="press" to="/creer">
+                  <span className="shortcut-icon">
                     <PencilSimpleIcon size={32} weight="fill" />
-                    Créer
-                  </Link>
-                  <button className="press" onClick={showAll}>
+                  </span>
+                  Créer
+                </Link>
+                <button className="press" onClick={showAll}>
+                  <span className="shortcut-icon">
                     <CardsThreeIcon size={32} weight="fill" />
-                    Modèles
-                  </button>
-                  <button className="press" onClick={() => open("cards")}>
+                  </span>
+                  Modèles
+                </button>
+                <button className="press" onClick={() => open("cards")}>
+                  <span className="shortcut-icon">
                     <EnvelopeOpenIcon size={32} weight="fill" />
-                    Mes&nbsp;cartes
-                  </button>
-                  <button className="press" onClick={() => open("payment")}>
+                  </span>
+                  Mes&nbsp;cartes
+                </button>
+                <button className="press" onClick={() => open("payment")}>
+                  <span className="shortcut-icon">
                     <WalletIcon size={32} weight="fill" />
-                    Payer
-                  </button>
-                </div>
+                  </span>
+                  Payer
+                </button>
               </div>
             </>
           )}
@@ -301,19 +348,6 @@ function Dashboard() {
               ))}
             </div>
           </section>
-          {!searching && (
-            <div className="rows home-rows">
-              <button className="row" onClick={() => open("help")}>
-                Comment ça marche
-                <CaretRightIcon size={24} />
-              </button>
-              <Link className="row" to="/creer">
-                Faire un aperçu gratuit
-                <CaretRightIcon size={24} />
-              </Link>
-              <p className="row">Votre photo reste sur votre téléphone.</p>
-            </div>
-          )}
         </main>
       </div>
       <nav aria-label="Navigation principale" className="tabs">

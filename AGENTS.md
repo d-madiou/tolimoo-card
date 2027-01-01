@@ -41,8 +41,9 @@ It must look like a shipped app from a senior mobile team. These rules replace o
 ### Color
 
 - Use Tailwind tokens from `src/index.css`. Keep template palettes and fonts independent from the UI.
-- Text and icons use these pairs only: white on #1F06AC, #14102B on #FF6800, #14102B on white, #14102B on neutral gray #EDEDF0, white on #14102B. Search placeholders may use #14102B at 70% on white.
+- Text and icons use these pairs only: white on #1F06AC, bold white on #FF6800, #14102B on white, #14102B on neutral gray #EDEDF0, white on #14102B. Search placeholders may use #14102B at 70% on white.
 - Never put text or an icon on a pale tint of its own color. There is no primary-soft color.
+- Keep the UI to one blue plus orange actions. Wedding cards bring the other colors. The three Accueil banners are green, blue and orange in that order, with white text and one subtle vector pattern each. The orange banner has a white button. Quick actions are plain accent orange.
 - Selected chips are solid blue with white text. Unselected chips are neutral gray with dark text.
 - Status and “Bientôt” use plain text or the neutral gray pair. Never a tinted pill.
 - No colored strip on one side of a card and no half-colored boxes.
@@ -51,7 +52,7 @@ It must look like a shipped app from a senior mobile team. These rules replace o
 ### Icons
 
 - Use only `@phosphor-icons/react`. Icons are 24px, Regular by default. The active tab uses Fill.
-- Shortcuts use 32px Fill icons directly on white, without a tile.
+- Shortcuts use white 32px Fill icons on plain orange tiles, with the label below.
 - Choose the exact meaning, such as an invitation, a photo or a wallet. Never sparkles, magic wands, rockets or lightning bolts.
 - No icon beside text that is already clear. Align the visible glyph with the margin, not its touch area.
 
@@ -69,7 +70,7 @@ It must look like a shipped app from a senior mobile team. These rules replace o
 
 - Three radii only: 8px small elements, 14px buttons and fields, 20px sheets. Card templates and photo crops keep their own real shape.
 - No border and shadow on the same element. Shadows only on sheets, the center tab and wedding cards.
-- No card inside a card.
+- No card inside a card, except a wedding card render on a banner.
 - The side margin is 16px on every mobile screen and everything aligns to it. Use a 4px spacing scale.
 - Use one large element, then compact ones. Never three sections in a row with the same layout.
 - Use at most three text sizes per section. Keep text at least 14px, form fields 16px and tab labels 12px.
@@ -86,9 +87,11 @@ It must look like a shipped app from a senior mobile team. These rules replace o
 ## Screens and navigation
 
 - The current review covers Welcome and Accueil only. Wait for approval before building additional tabs. During review, shortcuts may show relevant Accueil content in place. Keep the existing creation flow usable.
+- Show a deep blue splash with the animated logo on every page load, for about two seconds. It is inline in `index.html`.
 - Show Welcome on the first visit to the root only. Skip deep links. Use `public/welcome.webp` fading to deep blue, with three upright card renders as fallback. Use “Votre carte de mariage, prête en 2 minutes.”, one supporting line and “Commencer”.
-- Accueil includes a title, search, help, swipeable event chips and a featured design with price and “Créer”. Only Mariage is available. Mark Baptême, Anniversaire and Fiançailles “Bientôt”. Show four shortcuts per row, “Nouveaux modèles” with “Voir tout”, and rows about help, the free preview and on-device photos. Show “Reprendre ma carte” only with a saved draft.
-- Use six different temporary wedding templates with licensed or fictional sample imagery. The shared list in `src/templates/weddings.ts` drives Accueil and template selection.
+- Accueil includes a header with logo, greeting, share, Mes cartes and help buttons, a title, the price line and search, then swipeable event chips, then an auto-scrolling carousel of three short banners with position dots (featured design with price, free preview, steps). Auto-scroll stops once the user interacts and respects reduced motion. Only Mariage is available. Mark Baptême, Anniversaire and Fiançailles “Bientôt”. Show four shortcuts per row, and “Nouveaux modèles” with “Voir tout”. On-device photos are explained in Aide. Show “Reprendre ma carte” only with a saved draft.
+- Every card is 3:4 (1080 × 1440 units) so social networks show it uncropped.
+- Use different temporary wedding templates with licensed or fictional sample imagery. The shared list in `src/templates/weddings.ts` drives Accueil and template selection.
 - In the approved next phase, give Accueil, Modèles, Créer, Mes cartes and Aide distinct URLs, back navigation and independent scroll restoration. Fix tabs at the bottom on mobile with a raised central Créer action and clear active states. Creation steps have no tabs and keep their main action fixed at the bottom.
 - Modèles will have search, style and color filters in a bottom sheet, a two-column grid with names and prices, and a larger preview with “Utiliser ce modèle”.
 - Mes cartes will store drafts only on this device without an account. Provide Modifier, Supprimer and an empty state with “Créer ma carte”. Explain that clearing browser data deletes drafts.

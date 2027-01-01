@@ -26,3 +26,13 @@ createRoot(document.getElementById("root")!).render(
     </BrowserRouter>
   </StrictMode>,
 );
+
+// Lets the logo animation in index.html finish, counted from the page load.
+const splash = document.getElementById("splash");
+setTimeout(
+  () => {
+    splash?.classList.add("done");
+    setTimeout(() => splash?.remove(), 450);
+  },
+  Math.max(0, 2400 - performance.now()),
+);

@@ -46,7 +46,7 @@ html:has(.dashboard) {
   align-self: flex-start;
 }
 .showcase {
-  --height: clamp(240px, 100svh - 356px, 480px);
+  --height: min(clamp(240px, 100svh - 356px, 480px), 94vw);
   flex: 1;
   display: flex;
   align-items: center;
@@ -78,8 +78,9 @@ html:has(.dashboard) {
 }
 .accent-action {
   width: 100%;
-  color: var(--color-ink);
+  color: var(--color-surface);
   background: var(--color-accent);
+  font-weight: 700;
 }
 .accent-action:active {
   background: color-mix(in srgb, var(--color-accent) 88%, var(--color-ink));
@@ -95,7 +96,7 @@ html:has(.dashboard) {
 }
 .app-head {
   position: sticky;
-  top: -100px;
+  top: -124px;
   z-index: 4;
   background: linear-gradient(var(--color-deep), var(--color-primary));
   padding: calc(8px + env(safe-area-inset-top)) var(--pad) 8px;
@@ -103,12 +104,15 @@ html:has(.dashboard) {
 .head-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   height: 44px;
-}
-.head-top .icon-button {
-  /* Aligns the glyph, not its touch area, with the side margin. */
+  /* Aligns the last glyph, not its touch area, with the side margin. */
   margin-right: -13px;
+}
+.greeting {
+  flex: 1;
+  margin-left: 12px;
+  padding-left: 12px;
+  border-left: 1px solid rgb(255 255 255 / 0.4);
 }
 .app-head .head-top .icon-button:active {
   background: var(--color-deep);
@@ -119,7 +123,12 @@ html:has(.dashboard) {
   letter-spacing: -0.03em;
   font-weight: 700;
   white-space: nowrap;
+}
+.head-title {
   margin: 8px 0 16px;
+}
+.head-title p {
+  margin-top: 4px;
 }
 .lookup {
   display: flex;
@@ -171,79 +180,142 @@ html:has(.dashboard) {
   flex: none;
   scroll-snap-align: start;
 }
+
 .events {
   gap: 8px;
+  margin-bottom: 16px;
 }
 .events li {
   display: flex;
   align-items: center;
-  gap: 6px;
-  height: 40px;
-  padding-inline: 14px;
+  gap: 8px;
+  height: 44px;
+  padding-inline: 16px;
   border-radius: var(--radius-control);
   font-weight: 600;
   background: var(--color-neutral);
+}
+.events li:has(small) {
+  padding-right: 8px;
 }
 .events li[aria-current] {
   color: var(--color-surface);
   background: var(--color-primary);
 }
 .events small {
+  padding: 4px 8px;
   font-size: 14px;
   font-weight: 400;
+  background: var(--color-surface);
+  border-radius: var(--radius-small);
 }
 
-/* Featured design */
-.highlights {
-  display: grid;
-  gap: 24px;
-  margin: 20px 0 24px;
+/* Short banners */
+.promo {
+  @apply press;
+  position: relative;
+  overflow: hidden;
+  color: var(--color-surface);
+  background-color: var(--color-primary);
+  border-radius: var(--radius-control);
+  width: min(88%, 420px);
+  height: 156px;
+  text-align: left;
 }
-.feature {
+.promo-green {
+  background: var(--color-green) url("../assets/pattern-leaves.svg");
+}
+.promo-blue {
+  background: var(--color-primary) url("../assets/pattern-stars.svg");
+}
+.promo-orange {
+  background: var(--color-accent) url("../assets/pattern-rays.svg") right
+    bottom / cover;
+}
+.promo-orange .promo-copy {
+  font-weight: 600;
+}
+.promo-orange .promo-action {
+  color: var(--color-ink);
+  background: var(--color-surface);
+}
+.promo-copy {
+  position: absolute;
+  inset: 16px 136px 16px 16px;
   display: flex;
-  align-items: center;
-  gap: 20px;
+  flex-direction: column;
+  align-items: flex-start;
 }
-.feature > div {
-  flex: 1;
-  min-width: 0;
-}
-.feature .card-image {
-  width: 46%;
-  max-width: 200px;
-}
-.feature h2 {
-  font-size: 32px;
-  line-height: 36px;
-  letter-spacing: -0.03em;
+.promo strong {
+  font-size: 20px;
+  line-height: 24px;
   font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 4px;
 }
-.feature p {
+.promo-action {
+  margin-top: auto;
+  padding: 8px 16px;
   font-size: 16px;
-  margin: 4px 0 16px;
+  font-weight: 700;
+  color: var(--color-surface);
+  background: var(--color-accent);
+  border-radius: var(--radius-small);
 }
-.feature .action {
-  width: 100%;
+.promo .card-image {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 108px;
 }
-.feature:active .action {
-  background: var(--color-deep);
+
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 12px;
 }
+.dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-small);
+  background: color-mix(in srgb, var(--color-ink) 30%, transparent);
+  transition: width 200ms ease-out;
+}
+.dots [data-active] {
+  width: 20px;
+  background: var(--color-primary);
+}
+
+/* Quick actions */
 .shortcuts {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 24px 0 16px;
 }
 .shortcuts > * {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  min-height: 60px;
-  border-radius: var(--radius-control);
+  gap: 8px;
   font-weight: 500;
   white-space: nowrap;
 }
-.shortcuts > :active {
-  background: var(--color-neutral);
+.shortcut-icon {
+  color: var(--color-surface);
+  background: var(--color-accent);
+  border-radius: var(--radius-control);
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 64px;
+}
+.promo:active {
+  filter: brightness(0.88);
+}
+.shortcuts > :active .shortcut-icon {
+  background: color-mix(in srgb, var(--color-accent) 88%, var(--color-ink));
 }
 
 /* Designs */
@@ -317,9 +389,6 @@ html:has(.dashboard) {
 }
 :is(button, a, summary).row:active {
   background: var(--color-neutral);
-}
-.home-rows {
-  border-top: 8px solid var(--color-neutral);
 }
 .rows :focus-visible {
   outline-offset: -2px;
@@ -466,6 +535,9 @@ details p {
 }
 
 @media (min-width: 768px) {
+  html:has(.dashboard) {
+    scroll-padding-block: 176px 16px;
+  }
   .rows > * + *::before {
     right: var(--row-pad);
   }
@@ -528,16 +600,14 @@ details p {
   .head-top {
     grid-column: 1 / -1;
   }
-  .app-head h1 {
+  .head-title {
     margin: 8px 0;
   }
-  .highlights {
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
-    gap: 64px;
+  .promo {
+    width: calc((100% - 24px) / 3);
   }
-  html:has(.dashboard) {
-    scroll-padding-block: 152px 16px;
+  .dots {
+    display: none;
   }
   .designs a {
     width: 200px;
