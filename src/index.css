@@ -11,6 +11,15 @@
 
 @theme static {
   --color-primary: #1f06ac;
+  --color-deep: #12036b;
+  --color-peach: #fff0e4;
+  --color-mint: #ddf7ef;
+  --color-pink: #ffe6ef;
+  --color-berry: #a51c57;
+  --color-rust: #a33700;
+  --color-paper: #fff3de;
+  --color-foil: #d5ac6e;
+  --color-line: #e7e6ef;
   --color-primary-dark: #170480;
   --color-accent: #ff6800;
   --color-ink: #14102b;
@@ -46,6 +55,7 @@
   --text-button--line-height: 1.2;
   --text-button--font-weight: 600;
 
+  --text-tab: 0.75rem;
   --text-small: 0.875rem;
   --text-small--line-height: 1.4;
   --text-small--font-weight: 400;

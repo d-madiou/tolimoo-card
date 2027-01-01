@@ -34,63 +34,21 @@ Keep the project at the Git root.
 - Run npm run typecheck, npm run lint and npm run build before handoff.
 - Get approval before committing, pushing or deploying.
 
-## Interface design system
+## Mobile app design system
 
-Use Tailwind theme tokens from `src/index.css` throughout the app. Never
-hardcode hex values or font names in components. Wedding card templates
-have independent palettes and fonts.
+- Build a rich, compact mobile app inspired by Grab and Touch ’n Go. Use the supplied two-screen reference for density, visual depth and finish. Use TolimooCard branding and original wedding visuals. These rules supersede previous landing page directions.
+- Use Tailwind tokens from `src/index.css` for UI colors and typography. Keep template palettes and fonts independent. Use Geist Variable from Fontsource, Latin subset with swap, then Inter, system-ui and sans-serif. Use strong titles, short French labels, a 4px spacing scale and legible contrast. Keep text at least 14px, form fields at least 16px and tab labels at least 12px. Keep every touch target at least 44px with visible keyboard focus.
+- Use primary #1F06AC to deep #12036B for headers and Welcome. Subtle gradients are allowed here. White content rises over blue with large rounded top corners. On blue use an accent #FF6800 primary action with ink #14102B text. On white use primary blue with white text. Use only Lucide for UI icons. Soft colored shortcut tiles and filled active tabs are appropriate. Respect reduced motion and device safe areas.
+- Use compact, useful content and natural horizontal swipes without horizontal page overflow. Keep previews small and sharp with WebP and lazy load below the first screen. Optimize for slow connections and low-cost Android phones. Test at 360px first. Give desktop its own comfortable width with tabs at the top.
+- Keep the price and contact in `src/config.ts`. Use tabular numbers with non-breaking spaces as in 5 000 GNF. Only offer WhatsApp contact when a real number is configured. No fabricated users, avatars, popularity, ratings, counts or reviews. No notification or profile controls. Every visible action must work.
 
-| Color token  | Value   |
-| ------------ | ------- |
-| primary      | #1F06AC |
-| primary-dark | #170480 |
-| accent       | #FF6800 |
-| ink          | #14102B |
-| muted        | #6B6780 |
-| background   | #FFFFFF |
-| surface      | #FFFFFF |
-| primary-soft | #EFEDFB |
-| success      | #15803D |
-| error        | #C81E1E |
+## Screens and navigation
 
-- Use primary for the browser theme and large confident areas. Use primary buttons on white with surface text and primary-dark on press. Reverse to a white button with primary text on blue.
-- Reserve accent for badges, highlights and small details. Never use it
-  for main buttons. Use ink on accent, never white.
-- Use ink for body text, muted for secondary text, background for pages
-  and surface for cards and form fields.
-- Use visible primary focus outlines on white and white outlines on blue.
-
-### Typography
-
-Use `font-sans` with variable Geist, then Inter, system-ui and sans-serif.
-Self-host only the Latin subset needed for French via
-`@fontsource-variable/geist` with `font-display: swap`. Never load Google Fonts
-from a CDN. Preserve support for é, è, ê, à, ç and œ.
-
-| Utility      | Mobile | From 768px | Line height | Weight | Letter spacing |
-| ------------ | ------ | ---------- | ----------- | ------ | -------------- |
-| text-hero    | 36px   | 56px       | 1.1         | 700    | -0.03em        |
-| text-page    | 28px   | 36px       | 1.2         | 600    | -0.02em        |
-| text-section | 20px   | 20px       | 1.3         | 600    | -0.01em        |
-| text-body    | 16px   | 16px       | 1.5         | 400    | normal         |
-| text-button  | 16px   | 16px       | 1.2         | 600    | normal         |
-| text-small   | 14px   | 14px       | 1.4         | 400    | normal         |
-
-- Keep form fields at least 16px to avoid iPhone zoom on focus.
-- Keep all text at least 14px. Never use all-caps titles.
-- Use the `price` utility for tabular numbers. Format prices as
-  `5 000 GNF` with non-breaking spaces (U+00A0) between groups and before GNF.
-
-## Creative direction
-
-- Give the real wedding invitation the most attention. Design for the experience of receiving a beautiful invitation in Conakry in 2027. Celebrate with restraint. Make the work recognizably TolimooCard even without the logo.
-- Build one memorable opening moment around the card. Keep the rest quiet. Remove competing elements. Use the supplied logo variants without stretching or redrawing them.
-- Use pure white throughout the interface. Use primary blue boldly. Keep orange rare, at most twice per screen including the logo. No gradients, glows, blobs or glass effects.
-- Use Geist alone for the interface, with the configured fallbacks only when needed. Use size and weight for hierarchy. Headlines can use larger responsive display sizes. Keep them tight and short, with intentional breaks at 360px and no orphan words. Use sentence case. Never highlight one word or add a small label above a heading. Default to left alignment and justify any centering.
-- Space on a 4px scale. Put more space between groups than within them. Vary section composition and rhythm. Prefer alignment and space over boxes. Never use grids of identical rounded icon cards. Vary radii by role and size. Reserve shadows for physically lifted objects like invitations.
-- Design for one thumb at 360px with edge-to-edge visuals, instant pressed states, safe areas and one reachable primary action per screen. Compose desktop separately. Only offer carousels for meaningful choices, with native scroll snap, a visible next item and no autoplay. Show a single template on its own.
-- Use a single Lucide family and stroke, aligned with the text. Use an icon only when clearer than words. No decorative icons, icon tiles, stock mockups, generic illustrations or emoji icons. Show sharp, large, real rendered cards with fictional names and permitted photos.
-- Allow one coordinated entrance on load. After that, animate only in response to interaction. Respect reduced motion.
-- Write short, natural French using « vous ». Describe exactly what happens, keep action names consistent and avoid promotional filler, invented numbers and fake reviews.
-- Keep normal text contrast at least 4.5:1, targets at least 44px and keyboard focus visible. Prevent horizontal page overflow. Test low-cost Android constraints and slow networks. Keep compressed first-screen resources below 300 KB.
-- Before coding a redesign, give a five-line concept and explain what makes it specific to TolimooCard. Review actual 360px screenshots twice before handoff. In each pass remove one element and fix the three weakest points. Check 320, 360, 390, 430, 768 and 1280px layouts.
+- The current review covers Welcome and Accueil only. Wait for approval before building additional tabs. During review, shortcuts may show relevant Accueil content in place. Keep the existing creation flow usable.
+- Show Welcome on the first visit to the root only. Skip deep links. Use `public/welcome.webp` fading to deep blue, with a large rendered invitation fallback. Use “Votre carte de mariage, prête en 2 minutes.”, one supporting line and “Commencer”.
+- Accueil includes a greeting, search, help, swipeable event chips and a featured design with price and “Créer”. Only Mariage is available. Mark Baptême, Anniversaire and Fiançailles “Bientôt”. Show four shortcuts per row, “Nouveaux modèles” with “Voir tout”, and swipeable banners about the free preview, on-device photos and help. Show “Reprendre ma carte” only with a saved draft.
+- Use six different temporary wedding templates with licensed or fictional sample imagery. The shared list in `src/templates/weddings.ts` drives Accueil and template selection.
+- In the approved next phase, give Accueil, Modèles, Créer, Mes cartes and Aide distinct URLs, back navigation and independent scroll restoration. Fix tabs at the bottom on mobile with a raised central Créer action and clear active states. Within creation steps, replace tabs with a fixed Continuer action.
+- Modèles will have search, style and color filters, a two-column grid with names and prices, and a larger preview with “Utiliser ce modèle”.
+- Mes cartes will store drafts only on this device without an account. Provide Modifier, Supprimer and an empty state with “Créer ma carte”. Explain that clearing browser data deletes drafts.
+- Aide will explain the steps and payment, answer common questions and offer configured WhatsApp contact.

@@ -8,8 +8,8 @@ import { PhotoEditor } from "../components/PhotoEditor";
 import { DetailsForm } from "../components/DetailsForm";
 import { initialPosition, type Position } from "../lib/photo";
 import { prepareTemplate, renderCard } from "../lib/renderCard";
-import type { Details } from "../templates/card";
-import { ivoire } from "../templates/ivoire";
+import type { Details, Template } from "../templates/card";
+import { weddings } from "../templates/weddings";
 
 const titles = ["Votre photo", "Vos informations", "Votre aperçu"];
 const empty: Details = {
@@ -24,10 +24,12 @@ const empty: Details = {
 };
 
 function Preview({
+  design,
   data,
   photo,
   position,
 }: {
+  design: Template;
   data: Details;
   photo: HTMLCanvasElement;
   position: Position;
@@ -36,7 +38,7 @@ function Preview({
   const [status, setStatus] = useState("Préparation de votre aperçu…");
   useEffect(() => {
     let active = true;
-    prepareTemplate(ivoire)
+    prepareTemplate(design)
       .then((template) => {
         if (!active || !target.current) return;
         const canvas = renderCard(
@@ -59,7 +61,7 @@ function Preview({
     return () => {
       active = false;
     };
-  }, [data, photo, position]);
+  }, [design, data, photo, position]);
   return (
     <>
       {status && (
@@ -74,7 +76,7 @@ function Preview({
         height="960"
         className="mx-auto mt-4 w-full max-w-sm shadow-md"
         role="img"
-        aria-label={`Aperçu du modèle ${ivoire.name} pour ${data.bride} et ${data.groom}`}
+        aria-label={`Aperçu du modèle ${design.name} pour ${data.bride} et ${data.groom}`}
       />
     </>
   );
@@ -87,6 +89,8 @@ export default function Create() {
   const heading = useRef<HTMLHeadingElement>(null);
   const navigate = useNavigate();
   const location = useLocation();
+  const id = new URLSearchParams(location.search).get("modele");
+  const design = weddings.find((item) => item.id === id) ?? weddings[0];
   const requested = location.state?.step;
   const step = !photo
     ? 0
@@ -96,7 +100,7 @@ export default function Create() {
         ? 1
         : 0;
   function next() {
-    void navigate("/creer", { state: { step: step + 1 } });
+    void navigate("/creer" + location.search, { state: { step: step + 1 } });
   }
   function back() {
     void navigate(-1);
@@ -139,7 +143,7 @@ export default function Create() {
       {step === 0 && (
         <PhotoEditor
           photo={photo}
-          area={ivoire.photo}
+          area={design.photo}
           position={position}
           onChange={(image, pos) => {
             setPhoto(image);
@@ -153,7 +157,12 @@ export default function Create() {
       )}
       {step === 2 && photo && (
         <>
-          <Preview photo={photo} data={data} position={position} />
+          <Preview
+            design={design}
+            photo={photo}
+            data={data}
+            position={position}
+          />
           <button
             disabled
             className="action primary-action mt-6 w-full text-balance"

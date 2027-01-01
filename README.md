@@ -42,8 +42,10 @@ Set `VITE_SITE_URL` to the public HTTPS origin before building for release.
 The Open Graph links use relative paths during local development without it.
 The sharing image is `public/partage.webp`.
 
-Only list supported templates in the styles array in `src/pages/Home.tsx`.
-Use a watermarked WebP preview with fictional names. The gallery switches to
-scroll snapping for multiple entries. The generator currently supports Ivoire
-only. It will need to read the `modele` query parameter before a second
-template goes live.
+Welcome appears on the first visit to the root. Clear the
+`tolimoocard:welcomed` local storage key to test it again. Place the optional
+couple photo at `public/welcome.webp` and restart Vite or rebuild to use it.
+
+Register supported designs in `src/templates/weddings.ts`. Each entry uses
+a watermarked WebP preview at `public/<id>.webp`. The generator selects
+the matching template from the `modele` query parameter.

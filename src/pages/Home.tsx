@@ -1,186 +1,393 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
-import { MessageCircle, Plus } from "lucide-react";
-import { price, contact } from "../config";
-import { ivoire } from "../templates/ivoire";
-import { SnapRow } from "../components/SnapRow";
+import {
+  ArrowRight,
+  Baby,
+  CakeSlice,
+  Check,
+  ChevronRight,
+  CircleHelp,
+  CreditCard,
+  Files,
+  Gem,
+  Heart,
+  House,
+  LayoutGrid,
+  LockKeyhole,
+  MessageCircle,
+  PencilLine,
+  Plus,
+  Search,
+  X,
+} from "lucide-react";
+import { contact, price } from "../config";
+import { weddings } from "../templates/weddings";
 import "./home.css";
 
-const styles = [
-  {
-    id: ivoire.id,
-    name: ivoire.name,
-    preview: "/ivoire.webp",
-    couple: "Aïcha et Ali",
-  },
-];
-const steps = [
-  [
-    "Choisissez votre photo",
-    "Cadrez-la à votre goût. Elle reste sur votre téléphone.",
+const enteredAtHome = location.pathname === "/";
+const welcomeKey = "tolimoocard:welcomed";
+function needsWelcome() {
+  if (!enteredAtHome || location.search || location.hash) return false;
+  try {
+    return !localStorage.getItem(welcomeKey);
+  } catch {
+    return true;
+  }
+}
+const events = [
+  ["Mariage", Heart],
+  ["Baptême", Baby],
+  ["Anniversaire", CakeSlice],
+  ["Fiançailles", Gem],
+] as const;
+const info = {
+  help: [
+    "Besoin d’aide ?",
+    "Choisissez un modèle, ajoutez votre photo et vos informations, puis vérifiez votre aperçu. Vous pouvez revenir en arrière pour le modifier.",
   ],
-  [
-    "Ajoutez vos informations",
-    "Indiquez vos prénoms, la date et le lieu du mariage.",
-  ],
-  [
-    "Vérifiez votre carte",
-    "Relisez votre carte. Pour la corriger, touchez « Modifier ».",
-  ],
-];
-const questions = [
-  [
+  payment: [
     "Comment payer ?",
-    "Le paiement par mobile money sera bientôt disponible. Pour le moment, seul l’aperçu gratuit est proposé.",
+    "L’aperçu est gratuit. Le paiement par mobile money et le téléchargement de la carte HD seront bientôt disponibles.",
   ],
-  [
-    "Comment recevoir ma carte ?",
-    "Après le paiement, vous pourrez télécharger votre carte en haute qualité et la partager sur WhatsApp.",
+  cards: [
+    "Mes cartes",
+    "Vous n’avez pas encore de carte enregistrée sur cet appareil.",
   ],
-  [
-    "Comment corriger une erreur ?",
-    "Touchez « Modifier » sur votre aperçu pour corriger vos informations. Pour changer la photo, touchez ensuite « Retour à la photo ».",
-  ],
-  [
-    "Où va ma photo ?",
-    "Elle reste sur votre téléphone. Si vous rechargez la page, votre brouillon est effacé.",
-  ],
-];
-function Help({ compact = false }: { compact?: boolean }) {
-  if (!contact) return null;
+};
+type Panel = keyof typeof info;
+type Design = (typeof weddings)[number];
+const createUrl = (item: Design) => "/creer?modele=" + item.id;
+const normalize = (text: string) =>
+  text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+function Card({ item, lazy = false }: { item: Design; lazy?: boolean }) {
   return (
-    <a
-      href={contact}
-      aria-label="Nous contacter sur WhatsApp"
-      className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 text-button"
-    >
-      <MessageCircle />
-      {!compact && "Nous contacter sur WhatsApp"}
-    </a>
+    <img
+      src={`/${item.id}.webp`}
+      alt={`Carte de mariage ${item.name}`}
+      width="360"
+      height="640"
+      loading={lazy ? "lazy" : "eager"}
+    />
   );
 }
-function Start() {
+function Welcome({ start }: { start: () => void }) {
+  const [photo, setPhoto] = useState(Boolean(import.meta.env.HAS_WELCOME));
   return (
-    <Link className="start" to="/creer">
-      Créer ma carte
-    </Link>
+    <main className="welcome">
+      {import.meta.env.HAS_WELCOME && (
+        <img
+          className="welcome-photo"
+          src="/welcome.webp"
+          alt=""
+          hidden={!photo}
+          onError={() => setPhoto(false)}
+        />
+      )}
+      <img
+        className="wordmark"
+        src="/logo-dark.svg"
+        alt="TolimooCard"
+        width="96"
+        height="36"
+      />
+      {!photo && (
+        <div className="showcase" aria-hidden="true">
+          <Card item={weddings[1]} />
+          <Card item={weddings[2]} />
+          <Card item={weddings[0]} />
+        </div>
+      )}
+      <div className="welcome-copy">
+        <h1>Votre carte de mariage, prête en 2&nbsp;minutes.</h1>
+        <p>Votre aperçu est gratuit.</p>
+        <button className="orange" onClick={start}>
+          Commencer <ArrowRight />
+        </button>
+      </div>
+    </main>
+  );
+}
+function Dashboard() {
+  const [query, setQuery] = useState("");
+  const [expanded, setExpanded] = useState(false);
+  const [panel, setPanel] = useState<Panel>("help");
+  const dialog = useRef<HTMLDialogElement>(null);
+  const results = useRef<HTMLElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const searching = !!normalize(query);
+  const featured = weddings[0];
+  const matches = searching
+    ? weddings.filter((t) =>
+        normalize(t.name + " mariage").includes(normalize(query)),
+      )
+    : expanded
+      ? weddings
+      : weddings.slice(1);
+  function open(value: Panel) {
+    setPanel(value);
+    dialog.current?.showModal();
+  }
+  function showAll() {
+    setQuery("");
+    setExpanded(true);
+    requestAnimationFrame(() =>
+      results.current?.scrollIntoView({ block: "start" }),
+    );
+  }
+  function search() {
+    input.current?.blur();
+    results.current?.scrollIntoView({ block: "start" });
+  }
+  function reset() {
+    setQuery("");
+    setExpanded(false);
+    window.scrollTo(0, 0);
+  }
+  return (
+    <div className="dashboard">
+      <header className="app-head">
+        <div className="app-width">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="greeting">
+                <img
+                  width="64"
+                  height="24"
+                  src="/logo-dark.svg"
+                  alt="TolimooCard"
+                />
+                Bonjour&nbsp;!
+              </p>
+              <h1>Votre carte de mariage</h1>
+            </div>
+            {contact ? (
+              <a
+                className="support"
+                href={contact}
+                aria-label="Aide sur WhatsApp"
+              >
+                <MessageCircle />
+              </a>
+            ) : (
+              <button
+                className="support"
+                aria-label="Aide"
+                onClick={() => open("help")}
+              >
+                <MessageCircle />
+              </button>
+            )}
+          </div>
+          <form
+            className="lookup"
+            role="search"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!searching) showAll();
+              else search();
+            }}
+          >
+            <Search />
+            <input
+              ref={input}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              aria-label="Rechercher un modèle"
+              placeholder="Rechercher un modèle"
+              enterKeyHint="search"
+            />
+            {query && (
+              <button
+                type="button"
+                aria-label="Effacer"
+                onClick={() => {
+                  setQuery("");
+                  input.current?.focus();
+                }}
+              >
+                <X />
+              </button>
+            )}
+          </form>
+        </div>
+      </header>
+      <main className="sheet app-width">
+        {!searching && (
+          <>
+            <ul className="events rail">
+              {events.map(([name, Icon], i) => (
+                <li key={name}>
+                  <Icon />
+                  <span>
+                    {name}
+                    {i > 0 && <small>Bientôt</small>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <div className="highlights">
+              <Link className="feature" to={createUrl(featured)}>
+                <div>
+                  <h2>{featured.name}</h2>
+                  <p className="price">{price}</p>
+                  <span className="feature-cta">
+                    Créer <ArrowRight />
+                  </span>
+                </div>
+                <Card item={featured} />
+              </Link>
+              <div className="shortcuts">
+                <Link to="/creer">
+                  <span>
+                    <PencilLine />
+                  </span>
+                  Créer
+                </Link>
+                <button onClick={showAll}>
+                  <span>
+                    <LayoutGrid />
+                  </span>
+                  Modèles
+                </button>
+                <button onClick={() => open("cards")}>
+                  <span>
+                    <Files />
+                  </span>
+                  Mes&nbsp;cartes
+                </button>
+                <button onClick={() => open("payment")}>
+                  <span>
+                    <CreditCard />
+                  </span>
+                  Comment payer
+                </button>
+              </div>
+            </div>
+          </>
+        )}
+        <section ref={results} className="results">
+          <div className="flex items-center justify-between">
+            <h2>
+              {searching
+                ? "Résultats"
+                : expanded
+                  ? "Tous les modèles"
+                  : "Nouveaux modèles"}
+            </h2>
+            {!searching && (
+              <button
+                className="more"
+                onClick={expanded ? () => setExpanded(false) : showAll}
+              >
+                {expanded ? "Réduire" : "Voir tout"}
+                <ChevronRight />
+              </button>
+            )}
+          </div>
+          {!matches.length && (
+            <p role="status">Aucun modèle trouvé. Essayez «&nbsp;Jade&nbsp;».</p>
+          )}
+          <div
+            className={expanded || searching ? "all-designs" : "designs rail"}
+          >
+            {matches.map((item) => (
+              <Link key={item.id} to={createUrl(item)}>
+                <Card item={item} lazy />
+                <span>{item.name}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+        {!searching && (
+          <div className="banners rail">
+            <Link to="/creer">
+              <Check />
+              Aperçu gratuit
+              <ChevronRight />
+            </Link>
+            <p>
+              <LockKeyhole />
+              Votre photo reste sur votre téléphone.
+            </p>
+            {contact ? (
+              <a href={contact}>
+                <MessageCircle />
+                Aide sur WhatsApp
+                <ChevronRight />
+              </a>
+            ) : (
+              <button onClick={() => open("help")}>
+                <CircleHelp />
+                Comment ça marche&nbsp;?
+                <ChevronRight />
+              </button>
+            )}
+          </div>
+        )}
+      </main>
+      <nav aria-label="Navigation principale" className="tabs">
+        <div className="app-width">
+          <button aria-current="page" onClick={reset}>
+            <House fill="currentColor" />
+            Accueil
+          </button>
+          <button onClick={showAll}>
+            <LayoutGrid />
+            Modèles
+          </button>
+          <Link to="/creer">
+            <span>
+              <Plus />
+            </span>
+            Créer
+          </Link>
+          <button onClick={() => open("cards")}>
+            <Files />
+            Mes&nbsp;cartes
+          </button>
+          <button onClick={() => open("help")}>
+            <CircleHelp />
+            Aide
+          </button>
+        </div>
+      </nav>
+      <dialog ref={dialog} aria-labelledby="panel-title">
+        <div className="flex items-center justify-between">
+          <h2 id="panel-title">{info[panel][0]}</h2>
+          <button aria-label="Fermer" onClick={() => dialog.current?.close()}>
+            <X />
+          </button>
+        </div>
+        <p>{info[panel][1]}</p>
+        {panel === "cards" && <Link to="/creer">Créer ma carte</Link>}
+        {contact && <a href={contact}>Aide sur WhatsApp</a>}
+      </dialog>
+    </div>
   );
 }
 export function Home() {
-  const hero = useRef<HTMLDivElement>(null);
-  const [pastHero, setPastHero] = useState(false);
+  const [welcome, setWelcome] = useState(needsWelcome);
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => setPastHero(entry.boundingClientRect.bottom <= 56),
-      { rootMargin: "-56px 0px 0px" },
-    );
-    observer.observe(hero.current!);
-    return () => observer.disconnect();
-  }, []);
+    if (welcome) {
+      try {
+        localStorage.setItem(welcomeKey, "1");
+      } catch {
+        /* Private browsing can disable storage. */
+      }
+    }
+  }, [welcome]);
   return (
-    <div className="landing -mx-5 text-left">
-      <header>
-        <div className="measure flex h-14 items-center justify-between">
-          <img width="84" height="32" src="/logo-dark.svg" alt="TolimooCard" />
-          <div className="flex items-center gap-4">
-            <Help compact />
-            {pastHero && (
-              <div className="header-start">
-                <Start />
-              </div>
-            )}
-          </div>
-        </div>
-      </header>
-      <main>
-        <section className="opening">
-          <div className="measure spread">
-            <div className="copy">
-              <h1>
-                Votre carte
-                <br />
-                de mariage
-              </h1>
-              <p>Votre aperçu gratuit en 2 minutes.</p>
-              <div className="desktop-start" ref={hero}>
-                <Start />
-              </div>
-            </div>
-            <div className="stage">
-              <SnapRow
-                label="Choisissez votre style"
-                items={styles.map(({ id, name, preview, couple }, index) => (
-                  <Link
-                    className="invitation"
-                    to={`/creer?modele=${id}`}
-                    key={id}
-                    aria-label={`Créer ma carte avec le modèle ${name}`}
-                  >
-                    <img
-                      src={preview}
-                      width="540"
-                      height="960"
-                      alt={`Invitation de mariage de ${couple} à Conakry`}
-                      fetchPriority={index ? "auto" : "high"}
-                      loading={index ? "lazy" : "eager"}
-                    />
-                  </Link>
-                ))}
-              />
-              <div className="fold" aria-hidden="true">
-                <span />
-                <img src="/favicon.svg" width="40" height="40" alt="" />
-              </div>
-            </div>
-          </div>
-        </section>
-        <div className="measure instructions">
-          <h2>En trois étapes</h2>
-          <ol>
-            {steps.map(([title, description], i) => (
-              <li key={title}>
-                <span aria-hidden="true">{i + 1}.</span>
-                <div>
-                  <h3>{title}</h3>
-                  <p>{description}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-        <section className="cost">
-          <div className="measure">
-            <div>
-              <h2>Votre carte en HD</h2>
-              <p>Un seul paiement par carte.</p>
-            </div>
-            <p className="price">{price}</p>
-            <p>Le téléchargement sera bientôt disponible.</p>
-          </div>
-        </section>
-        <section className="measure answers">
-          <h2>Vos questions</h2>
-          <div>
-            {questions.map(([q, a]) => (
-              <details className="group" key={q}>
-                <summary>
-                  {q}
-                  <Plus className="group-open:rotate-45" />
-                </summary>
-                <p>{a}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-      </main>
-      <footer className="measure">
-        <p>Bientôt aussi pour vos baptêmes et anniversaires.</p>
-        <Help />
-        <p>Un produit de Tolimoo Group</p>
-      </footer>
-      <div className="dock">
-        <Start />
-      </div>
+    <div className="mobile-app -mx-5 text-left">
+      {welcome ? (
+        <Welcome
+          start={() => {
+            window.scrollTo(0, 0);
+            setWelcome(false);
+          }}
+        />
+      ) : (
+        <Dashboard />
+      )}
     </div>
   );
 }
