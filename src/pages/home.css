@@ -1,0 +1,319 @@
+@reference "../index.css";
+
+.landing {
+  --edge: 20px;
+  --headline: clamp(44px, 13vw, 60px);
+  --paper: min(72vw, calc(var(--depth) * 0.64), 320px);
+  --depth: clamp(
+    332px,
+    calc(
+      100svh - 197px - var(--headline) * 1.96 - env(safe-area-inset-top) -
+        env(safe-area-inset-bottom)
+    ),
+    min(500px, 122vw)
+  );
+}
+.landing .measure {
+  max-width: 1080px;
+  padding-inline: var(--edge);
+  margin-inline: auto;
+}
+.landing header,
+.opening {
+  @apply bg-primary text-surface;
+}
+.landing header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding-top: env(safe-area-inset-top);
+}
+.landing svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.8;
+  flex: none;
+}
+.landing :is(header, .opening) :focus-visible {
+  outline-color: var(--color-surface);
+}
+.copy {
+  padding-block: 12px;
+}
+.landing h1 {
+  font-size: var(--headline);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+}
+.copy p {
+  margin-top: 12px;
+}
+.stage {
+  position: relative;
+  height: var(--depth);
+  margin-inline: calc(-1 * var(--edge));
+  overflow: hidden;
+  isolation: isolate;
+}
+.invitation {
+  display: block;
+  width: var(--paper);
+  margin: 20px auto 0;
+  transform: rotate(-5deg);
+  transform-origin: 50% 55%;
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--color-ink) 24%, transparent);
+}
+.invitation img {
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+.fold {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--depth) * 0.26);
+  pointer-events: none;
+  background: var(--color-primary-dark);
+  clip-path: polygon(0 0, 50% 44%, 100% 0, 100% 100%, 0% 100%);
+}
+.fold span {
+  position: absolute;
+  inset: 0;
+  background: color-mix(
+    in srgb,
+    var(--color-primary) 90%,
+    var(--color-surface)
+  );
+  clip-path: polygon(0 100%, 50% 50%, 100% 100%);
+}
+.fold img {
+  position: absolute;
+  left: 50%;
+  top: 68%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  outline: 1px solid var(--color-surface);
+}
+.desktop-start,
+.header-start {
+  display: none;
+}
+.track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  gap: 24px;
+  padding: 0 calc((100% - var(--paper)) / 2) 96px;
+}
+.track .invitation {
+  flex: none;
+  scroll-snap-align: center;
+  transform: none;
+  animation: none;
+}
+.stage:has(.track) .fold img {
+  display: none;
+}
+
+.dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  background: var(--color-surface);
+  padding: 12px var(--edge) calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid color-mix(in srgb, var(--color-ink) 10%, transparent);
+}
+.start {
+  @apply flex min-h-14 items-center justify-center gap-3 bg-primary text-button text-surface active:bg-primary-dark;
+  max-width: 440px;
+  margin: auto;
+  border-radius: 16px;
+}
+.start:active,
+.invitation:active {
+  scale: 0.98;
+}
+.landing h2 {
+  font-size: 36px;
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+  font-weight: 650;
+}
+.instructions,
+.answers {
+  display: grid;
+  gap: 32px;
+  padding-block: 56px;
+}
+.instructions ol {
+  display: grid;
+  gap: 28px;
+}
+.instructions li {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  gap: 12px;
+}
+.instructions li > span {
+  @apply text-section;
+  line-height: 26px;
+}
+.landing h3 {
+  @apply text-section;
+}
+.instructions p,
+.answers p {
+  @apply mt-1 text-muted;
+  text-wrap: pretty;
+}
+.cost .measure {
+  padding-block: 36px;
+  border-block: 1px solid color-mix(in srgb, var(--color-ink) 14%, transparent);
+}
+.cost p:not(.price) {
+  @apply text-muted;
+  text-wrap: pretty;
+}
+.landing .cost h2 {
+  font-size: 24px;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+.cost .price {
+  font-size: 48px;
+  letter-spacing: -0.05em;
+  font-weight: 650;
+  margin: 8px 0;
+}
+.landing details {
+  border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 16%, transparent);
+}
+.landing summary {
+  @apply flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 text-button;
+}
+.landing summary::-webkit-details-marker {
+  display: none;
+}
+.answers p {
+  padding-bottom: 20px;
+}
+.landing footer {
+  @apply grid gap-4 pb-8 text-small text-muted;
+  text-wrap: balance;
+}
+html:has(.landing) {
+  scroll-padding-block: 72px calc(96px + env(safe-area-inset-bottom));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .invitation {
+    animation: open-invite 0.64s cubic-bezier(0.18, 0.8, 0.22, 1) both;
+  }
+  @keyframes open-invite {
+    from {
+      transform: translateY(52%) rotate(3deg);
+    }
+  }
+}
+@media (min-width: 768px) {
+  .landing {
+    --edge: 40px;
+    --paper: clamp(300px, 30vw, 368px);
+    --depth: calc(var(--paper) * 1.64);
+  }
+  .spread,
+  .instructions,
+  .answers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 32px;
+  }
+  .opening {
+    padding-top: 48px;
+  }
+  .copy {
+    padding-bottom: 80px;
+  }
+  .landing h1 {
+    font-size: clamp(52px, 6.6vw, 84px);
+  }
+  .copy p {
+    margin-top: 24px;
+    font-size: 20px;
+  }
+  .stage {
+    margin: 0;
+  }
+  .spread:has(.track) {
+    grid-template-columns: 1fr;
+  }
+  .spread:has(.track) .stage {
+    height: auto;
+  }
+  .spread:has(.track) .fold {
+    display: none;
+  }
+  .track {
+    padding: 16px 8px 40px;
+  }
+  .track .invitation {
+    width: min(30%, 300px);
+  }
+  .fold {
+    height: 152px;
+  }
+  .fold img {
+    width: 56px;
+    height: 56px;
+  }
+  .header-start {
+    display: block;
+  }
+  .header-start .start {
+    min-height: 44px;
+    background: var(--color-surface);
+    color: var(--color-primary);
+    padding: 0 24px;
+    border-radius: 12px;
+  }
+  .desktop-start {
+    display: block;
+    margin-top: 40px;
+  }
+  .desktop-start .start {
+    margin: 0;
+    max-width: 264px;
+    background: var(--color-surface);
+    color: var(--color-primary);
+  }
+  .dock {
+    display: none;
+  }
+  .instructions,
+  .answers {
+    padding-block: 96px;
+    align-items: start;
+  }
+  .landing h2 {
+    font-size: 48px;
+  }
+  .cost .measure {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 0 32px;
+    padding-block: 64px;
+  }
+  .cost .price {
+    grid-column: 2;
+    grid-row: 1/3;
+    font-size: 64px;
+  }
+  .landing footer {
+    display: flex;
+    justify-content: space-between;
+  }
+}

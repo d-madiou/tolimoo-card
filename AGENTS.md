@@ -20,7 +20,7 @@ Keep the project at the Git root.
 - `src/components/` holds shared UI.
 - `src/pages/` holds route pages.
 - `src/lib/` holds browser utilities.
-- `src/templates/` is reserved for future template definitions.
+- `src/templates/` is for typed template definitions.
 - `worker/` contains the Hono API.
 - `public/` contains public assets only.
 
@@ -47,19 +47,18 @@ have independent palettes and fonts.
 | accent       | #FF6800 |
 | ink          | #14102B |
 | muted        | #6B6780 |
-| background   | #FFF9F4 |
+| background   | #FFFFFF |
 | surface      | #FFFFFF |
 | primary-soft | #EFEDFB |
 | success      | #15803D |
 | error        | #C81E1E |
 
-- Use primary for the browser theme color and main button backgrounds.
-  Use surface for white button text and primary-dark on hover and press.
+- Use primary for the browser theme and large confident areas. Use primary buttons on white with surface text and primary-dark on press. Reverse to a white button with primary text on blue.
 - Reserve accent for badges, highlights and small details. Never use it
   for main buttons. Use ink on accent, never white.
 - Use ink for body text, muted for secondary text, background for pages
   and surface for cards and form fields.
-- Keep focus outlines clearly visible in primary.
+- Use visible primary focus outlines on white and white outlines on blue.
 
 ### Typography
 
@@ -81,3 +80,17 @@ from a CDN. Preserve support for é, è, ê, à, ç and œ.
 - Keep all text at least 14px. Never use all-caps titles.
 - Use the `price` utility for tabular numbers. Format prices as
   `5 000 GNF` with non-breaking spaces (U+00A0) between groups and before GNF.
+
+## Creative direction
+
+- Give the real wedding invitation the most attention. Design for the experience of receiving a beautiful invitation in Conakry in 2027. Celebrate with restraint. Make the work recognizably TolimooCard even without the logo.
+- Build one memorable opening moment around the card. Keep the rest quiet. Remove competing elements. Use the supplied logo variants without stretching or redrawing them.
+- Use pure white throughout the interface. Use primary blue boldly. Keep orange rare, at most twice per screen including the logo. No gradients, glows, blobs or glass effects.
+- Use Geist alone for the interface, with the configured fallbacks only when needed. Use size and weight for hierarchy. Headlines can use larger responsive display sizes. Keep them tight and short, with intentional breaks at 360px and no orphan words. Use sentence case. Never highlight one word or add a small label above a heading. Default to left alignment and justify any centering.
+- Space on a 4px scale. Put more space between groups than within them. Vary section composition and rhythm. Prefer alignment and space over boxes. Never use grids of identical rounded icon cards. Vary radii by role and size. Reserve shadows for physically lifted objects like invitations.
+- Design for one thumb at 360px with edge-to-edge visuals, instant pressed states, safe areas and one reachable primary action per screen. Compose desktop separately. Only offer carousels for meaningful choices, with native scroll snap, a visible next item and no autoplay. Show a single template on its own.
+- Use a single Lucide family and stroke, aligned with the text. Use an icon only when clearer than words. No decorative icons, icon tiles, stock mockups, generic illustrations or emoji icons. Show sharp, large, real rendered cards with fictional names and permitted photos.
+- Allow one coordinated entrance on load. After that, animate only in response to interaction. Respect reduced motion.
+- Write short, natural French using « vous ». Describe exactly what happens, keep action names consistent and avoid promotional filler, invented numbers and fake reviews.
+- Keep normal text contrast at least 4.5:1, targets at least 44px and keyboard focus visible. Prevent horizontal page overflow. Test low-cost Android constraints and slow networks. Keep compressed first-screen resources below 300 KB.
+- Before coding a redesign, give a five-line concept and explain what makes it specific to TolimooCard. Review actual 360px screenshots twice before handoff. In each pass remove one element and fix the three weakest points. Check 320, 360, 390, 430, 768 and 1280px layouts.
